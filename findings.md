@@ -317,7 +317,7 @@ Actual impact depends on patch applicability, effective SQL configuration, reach
 
 **Evidence Confidence:** Medium — Installed package and executable versions, service exposure, SQL module runtime presence, and package ownership were verified. However, security patch applicability and effective vulnerable functionality remain unconfirmed.
 
-**Assesment Limitations:**
+**Assessment Limitations:**
 
 - The installed module binaries were not compared against trusted patched reference binaries.
 - Package ownership does not independently establish binary integrity.
@@ -494,13 +494,11 @@ CVE-2009-0922 concerns a potential denial of service condition involving Postgre
 
 **Verification Status:** Installed package version, client version, running server version and listening service were verified. The package predates the documented Ubuntu security update. Manually applied patches and exploitability were not independently verified. No exploitation or remediation was performed.
 
-**OpenSSH Verification Status:** Installed OpenSSH and OpenSSL package versions were verified and compared against Ubuntu Security Notices USN-612-1 and USN-612-2. The installed OpenSSH package predates the documented security update. Existing SSH keys were not assessed for weakness, and manually applied patches and exploitability remain unverified.
-
 **Overall Severity:** Medium (Provisional) — Several network facing software components have installed package versions that predate documented Ubuntu security updates. These potential weaknesses increase the system's attack surface, although exposure is limited to the isolated Host-Only lab. The severity may change following further verification of patch applicability, configuration, and exploitability.
 
 **Evidence Confidence:** Medium — Local package and executable inspections, network service verification, and official security advisory comparisons support the identified software version gaps. However, the applicability of certain CVEs, including those associated with vsftpd and ProFTPD, remains unconfirmed.
 
-**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary, ProFTPD vulnerability prerequisites remain unverified, and existing SSH keys were not assessed for weakness. No exploitation or remediation was performed. 
+**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary. ProFTPD SQL module runtime presence and package ownership were verified, but security patch applicability and effective vulnerable functionality remain unconfirmed. Existing SSH keys were not assessed for weakness. No exploitation or remediation was perfomed.
 
 **Overall Potential Impact:**
 
@@ -559,15 +557,13 @@ The Ubuntu 8.04 operating system release and installed Apache package versions w
 
 **vsftpd:** The executable reported version `2.3.4` and its SHA-256 fingerprint were verified. Applicability of CVE-2011-2523 remains unconfirmed because the executable has not been validated against a trusted reference binary.
 
-**ProFTPD:** The installed package version `1.3.1-6ubuntu1` and executable version `1.3.1` and running service on TCP port 2121 were verified. SQL module-loading directives were identified, but CVE-2010-4652 applicability remains unconfirmed.
+**ProFTPD:** The installed package version `1.3.1-6ubuntu1` and executable version `1.3.1` and listening service on TCP port 2121 were verified. SQL module runtime presence and package ownership were confirmed. Targeted configuration inspection did not identify explicit SQL authentication or database connection directives matching the patterns tested. Security patch applicability and CVE-2010-4652 exploitability remains unconfirmed.
 
 **MySQL:** The installed server package version `5.0.51a-3ubuntu5` predates the documented security fix `5.0.51a-3ubuntu5.4` in Ubuntu Security Notice USN-671-1. The running MySQL service was confirmed listening on TCP port 3306.
 
 **PostgreSQL:** The installed package version `8.3.1-1`, TCP port 5432 listeners, and comparison against Ubuntu Security Notice USN-753-1 were verified. The installed package predates the documented security update.
 
 **OpenSSH:**  OpenSSH package version 1:4.7p1-8ubuntu1 and OpenSSL library version 0.9.8g-4ubuntu3.18 were also verified and compared against Ubuntu Security Notice USN-612-1 and USN-612-2. The OpenSSH package predates the documented security update, while the OpenSSL package is later than the initial security fix. Existing SSH keys were not assessed for weakness. Exploitability and manually applied patches remain unverified.
-
-**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary. ProFTPD SQL module runtime presence and package ownership were verified, but security patch applicability and effective vulnerable functionality remain unconfirmed. Existing SSH keys were not assessed for weakness. No exploitation or remediation was performed.
 
 ---
 
