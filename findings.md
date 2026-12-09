@@ -238,43 +238,120 @@ The reported version alone does not establish that the backdoor is present. The 
 
 #### F-04.3 — ProFTPD 1.3.1: Service and Configuration Verification
 
+**Operating System:** Ubuntu 8.04 LTS (Hardy)
+
 **Service:** FTP (TCP port 2121)
 
-**Installed Package:** proftpd 1.3.1-6ubuntu1
+**Installed Package:** `proftpd` 
+
+**Installed Version:** `1.3.1-6ubuntu1`
 
 **Executable:** `/usr/sbin/proftpd`
 
 **Executable Version:** 1.3.1
 
-**Relevant CVE for Further Investigation:** `CVE-2010-4652` (applicability unconfirmed)
+**Relevant CVE:** CVE-2010-4652 (applicability unconfirmed)
 
 **Assessment:**
 
-Nmap identified ProFTPD 1.3.1 on TCP port 2121. Local package inspection confirmed that proftpd version 1.3.1-6ubuntu1 is installed.
+Nmap identified ProFTPD 1.3.1 on TCP port 2121. Local package and executable inspections independently confirmed the installed package version and executable version.
 
-Executable inspection independently confirmed ProFTPD version 1.3.1. Process and network-listener inspection confirmed that the ProFTPD daemon (`PID 4568` at the time of inspection) was accepting connections on TCP port 2121.
+Process and network-listener inspection confirmed that the ProFTPD daemon (PID 4568 at the time of the initial inspection) was accepting connections on TCP port 2121.
 
 The main configuration includes `/etc/proftpd/modules.conf`, which contains uncommented `LoadModule` directives for `mod_sql.c`, `mod_sql_mysql.c`, and `mod_sql_postgres.c`.
 
 A configuration syntax test completed successfully when executed with privileges.
 
-A search of `/etc/proftpd/` did not identify uncommented SQL authentication or database-connection directives matching the patterns tested. The direct inclusion of `/etc/proftpd/sql.conf` in the main configuration was commented out.
+**Supplementary Verification:**
 
-`CVE-2010-4652` is associated with ProFTPD's SQL module. The module loading configuration warrants further investigation, but the available evidence does not establish whether the vulnerability is applicable to this installed package or its active configuration.
+Compiled-in module inspection identified `mod_dso.c`, confirming support for dynamic module loading. The SQL  modules were not listed among the compiled-in modules.
+
+Subsequent process inspection identified the ProFTPD daemon running under the `proftpd` user, with PID 4554 and parent PID 1 at the time of inspection.
+
+Runtime memory mapping inspection identified the following shared libraries within the running ProFTPD process:
+
+- `/usr/lib/proftpd/mod_sql.so`
+- `/usr/lib/proftpd/mod_sql_mysql.so`
+- `/usr/lib/proftpd/mod_sql_postgres.so`
+- `/usr/lib/libmysqlclient.so.15.0.0`
+- `/usr/lib/libpq.so.5.1`
+
+These observations establish the runtime presence of the SQL modules and associated database client libraries.
+
+Package ownership inspection confirmed that all three SQL module files are registered to the  `proftpd` package.
+
+The installed package version was reconfirmed as `1.3.1-6ubuntu1`, with the package status reported as `install ok installed`.
+
+A targeted configuration search did not identify uncommented SQL engine, authentication, database connection, query configuration, or authentication order directives matching the patterns tested within `/etc/proftpd/`.
+
+The direct inclusion of  `/etc/proftpd/sql.conf` in the main configuration was also found to be commented out.
+
+These observations do not conclusively establish that SQL functionality is disabled.
+
+**Security Advisory Assessment:**
+
+CVE-2010-4652 concerns a heap-based buffer overflow in the `sql_prepare_where()` function of ProFTPD's `mod_sql` module.
+
+The vulnerability affects upstream ProFTPD versions before 1.3.3d when the relevant SQL functionality is enabled.
+
+The installed upstream version predates the corrected upstream release.
+
+The Ubuntu security tracker lists Ubuntu 8.04 LTS (Hardy) as end of life for this CVE and does not specify a corrected package version for that release.
+
+The Debian security tracker documents a fix in version `1.3.1-17lenny6` for Debian Lenny. This demonstrates that security fixes may be backported without changing the upstream version. The Debian package version is not a directly applicable security-fix threshold for the installed Ubuntu package.
+
+Inspection of the local Debian package changelog identified historical security fixes and SQL module modifications. However, no explicit reference to CVE-2010-4652 or its affected function was identified in the returned entries.
+
+The absence of a matching changelog entry does not conclusively establish that the relevant security patch is absent.
 
 **Potential Impact:**
 
-If an applicable vulnerability is present and its prerequisites are satisfied, the FTP service could expose the system to unauthorized access, service disruption, or other security consequences depending on the specific vulnerability. 
+If the installed package contains the affected code and the vulnerability prerequisites are satisfied, CVE-2010-4652 may result in:
+
+- Denial of service affecting the FTP service.
+- Potential arbitrary code execution within the affected process context.
+
+Actual impact depends on patch applicability, effective SQL configuration, reachable functionality, and process privileges.
+
+**Severity:** Medium (Provisional)
+
+**Evidence Confidence:** Medium — Installed package and executable versions, service exposure, SQL module runtime presence, and package ownership were verified. However, security patch applicability and effective vulnerable functionality remain unconfirmed.
+
+**Assesment Limitations:**
+
+- The installed module binaries were not compared against trusted patched reference binaries.
+- Package ownership does not independently establish binary integrity.
+- Manually applied security patches have not been ruled out.
+- Effective SQL authentication and database functionality were not conclusively established.
+- CVE applicability and exploitability remain unconfirmed.
+- No exploitation or remediation was performed.
 
 **Supporting Evidence:**
 - [Nmap Service Version Scan](scans/nmap-service-versions.txt)
 - [ProFTPD Verification](screenshots/proftpd-verification.png)
-- Additional configuration inspection results (Verified in terminal; screenshots not yet collected).
+- [ProFTPD Compiled-in Modules](screenshots/proftpd-compiled-modules.png)
+- [ProFTPD Runtime Process Verification](screenshots/proftpd-runtime-process-verification.png)
+- [SQL Module Runtime Verification](screenshots/proftpd-sql-module-runtime-verification.png)
+- [SQL Module Package Ownership](screenshots/proftpd-sql-module-package-ownership.png)
+- [ProFTPD Package Version Verification](screenshots/proftpd-package-version-verification.png)
+- [Security Changelog Verification](screenshots/proftpd-security-changelog-verification.png)
+- [SQL Configuration Verification](screenshots/proftpd-sql-configuration-verification.png)
+
+**References:**
+
+- [Ubuntu Security Tracker — CVE-2010-4652](https://ubuntu.com/security/CVE-2010-4652)
+- [Debian Security Tracker — CVE-2010-4652](https://security-tracker.debian.org/tracker/CVE-2010-4652)
+- [NVD — CVE-2010-4652](https://nvd.nist.gov/vuln/detail/CVE-2010-4652)
 
 **Verification Status:**
-- Installed package, executable version, configuration syntax, and listening service (verified).
-- SQL module runtime state, security-patch applicability, and CVE exploitability remain unconfirmed.
-- No exploitation or remediation was performed.
+
+Service exposure, installed package version, executable version, configuration syntax, SQL module runtime presence, and package ownership were verified.
+
+The supplementary technical investigation was completed within the defined assessment scope.
+
+The installed ProFTPD package is potentially affected by CVE-2010-4652. Security patch applicability, effective vulnerable functionality, and exploitability remain unconfirmed.
+
+No exploitation or remediation was performed.
 
 
 #### F-04.4 — MySQL 5.0: Security Update Assessment
@@ -443,7 +520,7 @@ CVE-2009-0922 concerns a potential denial of service condition involving Postgre
 - Ubuntu operating system identification (verified; screenshot collected).
 - Apache package inventory and advisory comparison (verified; screenshot collected).
 - vsftpd executable version and SHA-256 fingerprint (verified; screenshot collected). Binary provenance and CVE applicability remain unverified.
-- ProFTPD package, executable, configuration syntax, and listening-port verification (verified; existing screenshot collected). Additional configuration screenshots remain pending.
+- ProFTPD package version, executable version, configuration syntax, listening-port verification, compiled-in modules, SQL module runtime presence, package ownership, local security changelog, and targeted SQL configuration inspection (verified or inspected as applicable; supplementary screenshots collected). CVE applicability and security patch status remain unconfirmed. 
 - MySQL package version, server executable version, listening-port verification, verified with screenshots; security-advisory comparison documented using official Ubuntu security notices.
 - OpenSSH and OpenSSL package versions, executable version, verified with screenshots; security advisory comparison documented using official Ubuntu security notices. Existing SSH keys were not assessed for weakness.
 - PostgreSQL package, running-server version, listening-port verification, verified with screenshots; security-advisory comparison documented using official Ubuntu security notices.
@@ -471,6 +548,8 @@ CVE-2009-0922 concerns a potential denial of service condition involving Postgre
 - `https://ubuntu.com/security/notices/USN-612-1`
 - `https://ubuntu.com/security/notices/USN-612-2`
 - `https://ubuntu.com/security/notices/USN-753-1`
+- `https://ubuntu.com/security/CVE-2010-4652`
+- `https://security-tracker.debian.org/tracker/CVE-2010-4652`
 
 **Overall Verification Status:** 
 
@@ -488,7 +567,7 @@ The Ubuntu 8.04 operating system release and installed Apache package versions w
 
 **OpenSSH:**  OpenSSH package version 1:4.7p1-8ubuntu1 and OpenSSL library version 0.9.8g-4ubuntu3.18 were also verified and compared against Ubuntu Security Notice USN-612-1 and USN-612-2. The OpenSSH package predates the documented security update, while the OpenSSL package is later than the initial security fix. Existing SSH keys were not assessed for weakness. Exploitability and manually applied patches remain unverified.
 
-**Assessment Limitations:** Exploitability was not independently tested and the possibility of manually applied security patches has not been ruled out. No exploitation or remediation was performed.
+**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary. ProFTPD SQL module runtime presence and package ownership were verified, but security patch applicability and effective vulnerable functionality remain unconfirmed. Existing SSH keys were not assessed for weakness. No exploitation or remediation was performed.
 
 ---
 
