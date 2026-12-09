@@ -381,12 +381,12 @@ Retrieves the complete package name, distribution-specific version, and installa
 zgrep -inE 'CVE-2010-4652|3536|sql_prepare_where|buffer overflow|mod_sql' /usr/share/doc/proftpd/changelog.Debian.gz
 ```
 
-Searches the compared package changelog for references to the relevant CVE, bud identifier, affected function, buffer overflows, and historical SQL module changes.
+Searches the compressed package changelog for references to the relevant CVE, bug identifier, affected function, buffer overflows, and historical SQL module changes.
 
 #### SQL Configuration Inspection
 
 ```
-sudo grep -rniE '^[[:space:]]* (SQLEngine|SQLAuthenticate|SQLBackend|SQLConnectInfo|SQLUserInfo|SQLGroupInfo|SQLNamedQuery|SQLUserWhereClause|SQLGroupWhereClause|AuthOrder)[[:space:]]' /etc/proftpd/
+sudo grep -rniE '^[[:space:]]*(SQLEngine|SQLAuthenticate|SQLBackend|SQLConnectInfo|SQLUserInfo|SQLGroupInfo|SQLNamedQuery|SQLUserWhereClause|SQLGroupWhereClause|AuthOrder)[[:space:]]' /etc/proftpd/
 ```
 
 Recursively searches ProFTPD configuration files for uncommented directives associated with SQL engine functionality, authentication, database connections, query configuration, and authentication module order.
