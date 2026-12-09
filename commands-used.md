@@ -323,6 +323,90 @@ Checks ProFTPD configuration syntax without starting a new service.
 **Evidence:** [ProFTPD Verification Screenshot](screenshots/proftpd-verification.png)
 
 
+#### ProFTPD Supplementary Runtime and Security Patch Verification
+
+**Executed on:** Metasploitable2
+
+**Purpose:** 
+
+To verify ProFTPD's dynamic module support, SQL module runtime presence, package ownership, installed package version, local security patch history, and relevant SQL configuration as part of the CVE-2010-4652 applicability assessment.
+
+**Commands Used:**
+
+#### Compiled-in Module Inspection
+
+```
+/usr/sbin/proftpd -l
+```
+
+Lists modules compiled into the ProFTPD executable and identifies support for dynamic module loading.
+
+#### Runtime Process Inspection
+
+```
+ps -C proftpd -o pid,ppid,user,args
+```
+
+Identifies the running ProFTPD process, process ID, parent process ID, reported process owner, and command.
+
+#### SQL Module Runtime Verification
+
+```
+sudo grep -E 'mod_sql|libmysqlclient|libpq' /proc/4554/maps
+```
+
+Inspects the running ProFTPD process's memory mappings for SQL module libraries and associated database client libraries.
+
+PID 4554 was the process ID at the time of the supplementary investigation. The current PID should be identified before repeating the command.
+
+#### SQL Module Package Ownership
+
+```
+dpkg -S /usr/lib/proftpd/mod_sql.so /usr/lib/proftpd/mod_sql_mysql.so /usr/lib/proftpd/mod_sql_postgres.so
+```
+
+Searches the Debian package database to identify the registered package owner of each SQL module file.
+
+#### Exact Package Version Verification
+
+```
+dpkg-query -W -f='${Package}\t${Version}\t${Status}\n' proftpd
+```
+
+Retrieves the complete package name, distribution-specific version, and installation status.
+
+#### Local Security Patch History Inspection
+
+```
+zgrep -inE 'CVE-2010-4652|3536|sql_prepare_where|buffer overflow|mod_sql' /usr/share/doc/proftpd/changelog.Debian.gz
+```
+
+Searches the compared package changelog for references to the relevant CVE, bud identifier, affected function, buffer overflows, and historical SQL module changes.
+
+#### SQL Configuration Inspection
+
+```
+sudo grep -rniE '^[[:space:]]* (SQLEngine|SQLAuthenticate|SQLBackend|SQLConnectInfo|SQLUserInfo|SQLGroupInfo|SQLNamedQuery|SQLUserWhereClause|SQLGroupWhereClause|AuthOrder)[[:space:]]' /etc/proftpd/
+```
+
+Recursively searches ProFTPD configuration files for uncommented directives associated with SQL engine functionality, authentication, database connections, query configuration, and authentication module order.
+
+**Related Findings:**
+
+- [F-04 — Potentially Outdated Software](findings.md#finding-f-04--potentially-outdated-software)
+- [F-04.3 — ProFTPD 1.3.1: Service and Configuration Verification](findings.md#f-043--proftpd-131-service-and-configuration-verification)
+
+**Evidence:**
+
+- [ProFTPD Compiled-in Modules](screenshots/proftpd-compiled-modules.png)
+- [ProFTPD Runtime Process Verification](screenshots/proftpd-runtime-process-verification.png)
+- [SQL Module Runtime Verification](screenshots/proftpd-sql-module-runtime-verification.png)
+- [SQL Module Package Ownership](screenshots/proftpd-sql-module-package-ownership.png)
+- [ProFTPD Package Version Verification](screenshots/proftpd-package-version-verification.png)
+- [Security Changelog Verification](screenshots/proftpd-security-changelog-verification.png)
+- [SQL Configuration Verification](screenshots/proftpd-sql-configuration-verification.png)
+
+
 #### 4.7 MySQL Server Version and Listener Inspection
 
 **Executed on:** Metasploitable2 (Target VM)
