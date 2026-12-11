@@ -571,45 +571,96 @@ The Ubuntu 8.04 operating system release and installed Apache package versions w
 
 **Observation:** 
 
-The assessment identified several privilege-separation concerns on the Metasploitable2 target:
-- The `msfadmin` account has unrestricted sudo privileges, as confirmed by the output of  `sudo -l`, which displays (`(ALL)ALL`). This allows the account to execute commands with root privileges.
-- The `/etc/inetd.conf` configuration contains legacy remote access services (`rsh`,`rlogin`, and `rexec`) configured to run as `root`.
-- The `ingreslock` service is configured to launch `/bin/bash` with `root`.
-- The `root` and `msfadmin` accounts have password maximum age settings of 99,999 days, effectively allowing passwords to remain unchanged for an extended period.
+The assessment identified several privilege-separation and least-privilege concerns on the Metasploitable2 target.
 
-**Severity:** Undetermined (Provisional) — The `msfadmin` account has broad sudo privileges, and selected legacy services are configured to execute with root privileges. However, the available evidence does not establish whether these permissions are excessive relative to the intended administrative and service requirements.
+**Administrative Privileges**
 
-**Evidence Confidence:** Medium — The `sudo -l` output and legacy service configuration were inspected. However, effective privilege boundaries, service runtime privileges, and the necessity of the observed permissions were not comprehensively assessed.
+- The `msfadmin` account has unrestricted sudo privileges, as confirmed by the output of  sudo -l.
+- Inspection of /etc/sudoers identified the %admin ALL=(ALL) ALL authorization rule.
+- The getent group admin output confirmed that msfadmin is explicitly listed as a member of the administrative group.
 
-**Assessment Limitations:** The intended administrative role of `msfadmin`, complete sudo policy, effective service privilege separation, and potential privilege escalation paths remain unverified. No privilege escalation or unauthorized access was attempted.
+**Directory Permissions**
 
-**Potential Impact:** 
-- If one of these exposed services is compromised, its root-level execution context could allow an attacker to execute commands with administrative privileges.
-- Additionally, compromise of the `msfadmin` account could provide administrative access through its unrestricted `sudo` permissions. The presence of legacy remote-access services may also increase the attack surface, particularly where insecure authentication or communication mechanisms are involved. 
+- The inspected system directories /etc, /bin, /sbin, /usr/bin, and /usr/sbin are owned by root:root with permissions of 755.
+- The /root directory has permissions of 755, allowing non-root users to list and traverse the directory under the displayed permission bits. Access to individual files within the directory was not assessed.
+- The /tmp and /var/tmp directories have permissions of 1777, with the sticky bit enabled.
 
+**Privileged Executables**
+
+- The SUID and SGID inventory identified 44 file paths representing 43 unique inodes on the root filesystem.
+- Privileged, executables included Nmap and legacy remote-access utilities such as netkit-rsh, netkit-rlogin, netkit-rcp.
+- None of the identified privileged executables had group or other write permissions under the displayed file permission bits.
+- The operational necessity and integrity of these executables were not established.
+
+**Service Privilege Separation**
+
+- Runtime process inspection identified privilege separation in selected services, including Apache, MySQL, Tomcat, and Postfix, where privileged parent or launcher processes operate alongside non-root service processes.
+- Several services, including SSH, Samba, xinetd, and UnreallRCd, were observed running with an effective UID of 0.
+- The /etc/inetd.conf configuration contains legacy remote-access services (rsh, rlogin, and rexec) configured to run as root.
+- The ingreslock service is configured to launch /bin/bash as root. Actual execution of this configuration was not tested.
+
+ **Retained Process Privileges**
+
+ - ProFTPD was observed with a real UID of ), an effective UID of 113, and a saved UID of 0.
+ - The atd process was observed with a real UID of 0, an effective UID of 1, and a saved UID of 1.
+ - Both processes had empty effective and inheritable capability sets but retained a broad permitted capability set (00000000fffffeff).
+ - These observations establish that selected processes operate with reduced effective privileges while retaining other privilege-related attributes. Permanent relinquishment of elevated privileges was not established.
+
+**Account Security Configuration**
+
+- The root and msfadmin accounts have password maximum age settings of 99,999 days, effectively allowing passwords to remain unchanged for an extended period.
+
+**Severity:** Low (Provisional) — The assessment identified several least-privileges hardening opportunities involving administrative authorization, directory permissions, privileged executables, service execution and retained process privileges. However, the operational necessity of these privileges and the existence of exploitable privilege-escalation paths were not established.
+
+**Evidence Confidence:** High — Administrative authorization, group membership, directory permissions, privileged executable attributes, runtime process identities, and selected process capabilities were directly inspected. Confidence in the provisional risk classification remains Medium because operational requirements and exploitability were not established.
+
+**Assessment Limitations:** 
+
+- The intended administrative responsibilities of msfasdmin were not established.
+- The operational necessity and integrity of individual SUID and SGID executables were not assessed.
+- The privileged executable inventory was restricted to regular files on the root filesystem.
+- Runtime process identities and capabilities represented point-in-time observations.
+- Access to individual files within /root was not tested.
+- Permanent privilege relinquishment and the necessity of retained capabilities were not established.
+- No privilege escalation, unauthorized access, or exploitation was attempted.
+
+**Potential Impact:**
+
+- Compromise of the msfadmin account could provide administrative access through its unrestricted sudo authorization.
+- Compromise of a service operating with root privileges could relate in elevated system access.
+- Unnecessary SUID or SGID permissions could increase the potential privilege-escalation attack surface.
+- Retained process privileges and permitted capabilities could increase the potential impact of service compromise, depending on process behavior and available privilege transitions.
+- Permissive access to the /root directory could expose directory contents or metadata, depending on individual file permissions.
+ 
 **Recommendation:**
-- Review service process ownership and execution privileges.
-- Avoid configuring network-facing services to execute with root privileges unless strictly necessary.
-- Disable legacy remote access services where they are not required.
-- Prefer SSH for secure remote communication. 
-- Apply the principle of least privilege to all user accounts and services.
 
-**Evidence Required:**
-- Service process ownership information.
-- Linux file and directory permission inspection.
-- Sudo configuration and privileged group review.
+- Review administrative group membership and restrict sudo authorization according to operational requirements.
+- Restrict /root directory permissions to 700 where appropriate.
+- Review the necessity and integrity of SUID and SGID executables before removing unnecessary privileged permission bits.
+- Configure services to operate under dedicated, non-root accounts wherever operationally feasible.
+- Review retained process privileges and capabilities, removing unnecessary privileges where supported.
+- Disable unnecessary legacy remote-access services and prefer SSH for secure remote communication.
+- Apply an appropriate password management policy based on account requirements and authentication risks.
 
-**Suggested Evidence:** 
+**Evidence:** 
 - [Sudo Privileges Verification](screenshots/sudo-privileges.png)
 - [Legacy Services Configuration](screenshots/legacy-services-configuration.png)
-
-**Additional Evidence Pending:**
-- Linux file and directory permission audit screenshots.
-- Sudo policy and privileged group membership verification screenshots. 
+- [Sudo Policy Verification](screenshots/f05-sudo-policy.png)
+- [Administrative Group Membership](screenshots/f05-admin-group.png)
+- [Directory Permissions Audit](screenshots/f05-directory-permissions.png)
+- [SUID and SGID Executable Inventory](screenshots/f05-suid-sgid-inventory.png)
+- [Runtime Process Identity Inventory](scans/f05-runtime-identities.txt)
+- [Retained Process Privileges and Capabilities](screenshots/f05-retained-privileges.png)
 
 **Verification Status:** 
 
-The sudo privileges and service configuration were inspected. No successful remote root access or privilege-escalation was tested. No remediation was performed 
+The supplementary privilege-separation investigation is complete within the defined sssessment scope.
+Administrative authorization, directory permissions, privileged executable attributes, runtime process identities, and selected retained process privileges were verified.
+
+The integrity of the collected runtime process identity evidence was verified using SHA-256 hash comparisons following its transfer from Metasploitable2 to Kali Linux and the Windows host.
+
+The finding remains provisional because operational privilege requirements and exploitability were not established.
+No remediation was performed.
 
 ---
 
@@ -664,7 +715,7 @@ The controlled educational security assessment examined six security areas on th
 | F-02 | Authentication and Password Policy | Medium | Medium |
 | F-03 | Excessive Network Service Exposure | Medium | High |
 | F-04 | Potentially Outdated Software | Medium (Provisional) | Medium |
-| F-05 | Privilege Separation | Undetermined (Provisional) | Medium |
+| F-05 | Privilege Separation | Low (Provisional) | High |
 | F-06 | Security Hardening Baseline | Not Separately Rated | Not Applicable |
 
 **Overall Assessment:**
@@ -673,7 +724,7 @@ Severity classifications have been assigned where supported by the available evi
 
 F-04 remains provisional because certain vulnerability prerequisites, patch applicability, and exploitability have not been fully verified.
 
-F-05 remains provisional because the intended administrative privileges and effective service privilege boundaries require further investigation.
+F-05 remains provisional because the operational necessity of the observed privileges and the existence of exploitable privilege-escalation paths were not established, despite completion of the supplementary privilege-separation investigation.
 
 F-06 consolidates security hardening recommendations and does not represent an additional independently verified vulnerability.
 
