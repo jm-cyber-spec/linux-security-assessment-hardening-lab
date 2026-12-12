@@ -587,7 +587,7 @@ Capture a point-in-time process identity inventory and saves the output to a tex
 
 **Related Findings:**
 
-- [F-05 — Privilege Separation](findings.md)
+- [F-05 — Privilege Separation](findings.md#finding-f05--privilege-separation)
 
 **Evidence:**
 
@@ -623,7 +623,7 @@ Calculates the SHA-256 hash of the transferred evidence file on the analyst VM.
 **Destination Evidence Hash — Windows Powershell**
 
 ```
-Get-FileHash -Path "$env:USERPROFILE\Downloads\f05-runtime-identites.txt" -Algorithm SHA256
+Get-FileHash -Path "$env:USERPROFILE\Downloads\f05-runtime-identities.txt" -Algorithm SHA256
 ```
 Calculates the SHA-256 hash of the downloaded evidence file on the Windows host.
 
@@ -645,7 +645,7 @@ baa22bbaabf5766b009d83861d1a1a7f34e9b417c322a610e8b0975deac9a0e9
 
 **Related Findings:**
 
-- [F-05 — Privilege Separation](findings.md)
+- [F-05 — Privilege Separation](findings.md#finding-f05--privilege-separation)
 
 **Evidence:**
 
