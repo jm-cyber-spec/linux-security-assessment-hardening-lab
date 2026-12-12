@@ -88,7 +88,7 @@ These recommendations are proposed actions and should not be considered implemen
 
 **2.5 Apply the Principle of Least Privilege**
 
-**Related Finding:** [F-05 — Privilege Separation](findings.md) 
+**Related Finding:** [F-05 — Privilege Separation](findings.md#finding-f05--privilege-separation) 
 
 **Risk Addressed:** Excessive administrative authorization, unnecessary privileged executables, permissive directory permissions, and excessive service execution privileges.
 
