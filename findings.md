@@ -588,20 +588,20 @@ The assessment identified several privilege-separation and least-privilege conce
 **Privileged Executables**
 
 - The SUID and SGID inventory identified 44 file paths representing 43 unique inodes on the root filesystem.
-- Privileged, executables included Nmap and legacy remote-access utilities such as netkit-rsh, netkit-rlogin, netkit-rcp.
+- Privileged executables included Nmap and legacy remote-access utilities such as netkit-rsh, netkit-rlogin, netkit-rcp.
 - None of the identified privileged executables had group or other write permissions under the displayed file permission bits.
 - The operational necessity and integrity of these executables were not established.
 
 **Service Privilege Separation**
 
 - Runtime process inspection identified privilege separation in selected services, including Apache, MySQL, Tomcat, and Postfix, where privileged parent or launcher processes operate alongside non-root service processes.
-- Several services, including SSH, Samba, xinetd, and UnreallRCd, were observed running with an effective UID of 0.
+- Several services, including SSH, Samba, xinetd, and UnrealIRCd, were observed running with an effective UID of 0.
 - The /etc/inetd.conf configuration contains legacy remote-access services (rsh, rlogin, and rexec) configured to run as root.
 - The ingreslock service is configured to launch /bin/bash as root. Actual execution of this configuration was not tested.
 
  **Retained Process Privileges**
 
- - ProFTPD was observed with a real UID of ), an effective UID of 113, and a saved UID of 0.
+ - ProFTPD was observed with a real UID of 0, an effective UID of 113, and a saved UID of 0.
  - The atd process was observed with a real UID of 0, an effective UID of 1, and a saved UID of 1.
  - Both processes had empty effective and inheritable capability sets but retained a broad permitted capability set (00000000fffffeff).
  - These observations establish that selected processes operate with reduced effective privileges while retaining other privilege-related attributes. Permanent relinquishment of elevated privileges was not established.
@@ -610,13 +610,13 @@ The assessment identified several privilege-separation and least-privilege conce
 
 - The root and msfadmin accounts have password maximum age settings of 99,999 days, effectively allowing passwords to remain unchanged for an extended period.
 
-**Severity:** Low (Provisional) — The assessment identified several least-privileges hardening opportunities involving administrative authorization, directory permissions, privileged executables, service execution and retained process privileges. However, the operational necessity of these privileges and the existence of exploitable privilege-escalation paths were not established.
+**Severity:** Low (Provisional) — The assessment identified several least-privilege hardening opportunities involving administrative authorization, directory permissions, privileged executables, service execution and retained process privileges. However, the operational necessity of these privileges and the existence of exploitable privilege-escalation paths were not established. This classification represents a provisional hardening priority rather than a measured vulnerability severity.
 
 **Evidence Confidence:** High — Administrative authorization, group membership, directory permissions, privileged executable attributes, runtime process identities, and selected process capabilities were directly inspected. Confidence in the provisional risk classification remains Medium because operational requirements and exploitability were not established.
 
 **Assessment Limitations:** 
 
-- The intended administrative responsibilities of msfasdmin were not established.
+- The intended administrative responsibilities of msfadmin were not established.
 - The operational necessity and integrity of individual SUID and SGID executables were not assessed.
 - The privileged executable inventory was restricted to regular files on the root filesystem.
 - Runtime process identities and capabilities represented point-in-time observations.
@@ -627,7 +627,7 @@ The assessment identified several privilege-separation and least-privilege conce
 **Potential Impact:**
 
 - Compromise of the msfadmin account could provide administrative access through its unrestricted sudo authorization.
-- Compromise of a service operating with root privileges could relate in elevated system access.
+- Compromise of a service operating with root privileges could result in elevated system access.
 - Unnecessary SUID or SGID permissions could increase the potential privilege-escalation attack surface.
 - Retained process privileges and permitted capabilities could increase the potential impact of service compromise, depending on process behavior and available privilege transitions.
 - Permissive access to the /root directory could expose directory contents or metadata, depending on individual file permissions.
@@ -654,7 +654,7 @@ The assessment identified several privilege-separation and least-privilege conce
 
 **Verification Status:** 
 
-The supplementary privilege-separation investigation is complete within the defined sssessment scope.
+The supplementary privilege-separation investigation is complete within the defined assessment scope.
 Administrative authorization, directory permissions, privileged executable attributes, runtime process identities, and selected retained process privileges were verified.
 
 The integrity of the collected runtime process identity evidence was verified using SHA-256 hash comparisons following its transfer from Metasploitable2 to Kali Linux and the Windows host.
