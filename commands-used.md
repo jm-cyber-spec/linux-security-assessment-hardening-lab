@@ -555,7 +555,7 @@ Identifies regular files with SUID or SGID permission bits on the root filesyste
 
 The -xdev option restricts the inspection to the starting filesystem.
 
-**Runtime Process Indentity Inspection**
+**Runtime Process Identity Inspection**
 
 ```
 ps -eo pid,ppid,ruser,euser,egroup,comm
@@ -583,7 +583,7 @@ PIDs 4554 and 4568 corresponded to ProFTPD and atd at the time of the investigat
 ```
 ps -eo pid,ppid,ruid,euid,rgid,egid,comm > /tmp/f05-runtime-identities.txt
 ```
-Capture a point-in-time process identity inventory and saves the output to a text file for documentation.
+Captures a point-in-time process identity inventory and saves the output to a text file for documentation.
 
 **Related Findings:**
 
@@ -620,7 +620,7 @@ sha256sum ~/Downloads/f05-runtime-identities.txt
 ```
 Calculates the SHA-256 hash of the transferred evidence file on the analyst VM.
 
-**Destination Evidence Hash — Windows Powershell**
+**Destination Evidence Hash — Windows PowerShell**
 
 ```
 Get-FileHash -Path "$env:USERPROFILE\Downloads\f05-runtime-identities.txt" -Algorithm SHA256
