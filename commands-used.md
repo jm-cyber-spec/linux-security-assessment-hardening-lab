@@ -138,7 +138,7 @@ Displays directory ownership, permission bits, and special permission attributes
 
 **Related Findings:**
 
-- [F-05 — Privilege Separation](findings.md)
+- [F-05 — Privilege Separation](findings.md#finding-f-05--privilege-separation)
 
 **Evidence:**
 
