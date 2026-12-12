@@ -122,9 +122,27 @@ ls -l
 
 **Purpose:** Lists files in the current directory, including their permissions, ownership, and other file details.
 
-#### 3.4 Directory Permission Inspection — Not Performed
+#### 3.4 Directory Permission Inspection
 
-No separate directory-specific permission inspection was documented during this assessment. File permission checks are recorded in Sections 3.3 and 4.9.
+**Executed on:** Metasploitable2 (Target VM)
+
+**Purpose:** Inspect ownership and permissions of security-sensitive system directories, the root user's home directory, and shared temporary directories.
+
+**Commands used:**
+
+```
+ls -ld /etc /bin /sbin /usr/bin /usr/sbin /root /tmp /var/tmp
+```
+
+Displays directory ownership, permission bits, and special permission attributes without listing individual directory contents.
+
+**Related Findings:**
+
+- [F-05 — Privilege Separation](findings.md)
+
+**Evidence:**
+
+- [Directory Permissions Audit](screenshots/f05-directory-permissions.png)
 
 #### 3.5 Review Running Processes
 
@@ -506,6 +524,134 @@ Displays permissions and ownership of security-sensitive account and privilege c
 Shows the output of `sudo -l`, confirming the inspected user's sudo privileges.
 
 
+#### 4.9.1 Supplementary Privilege and Least-Privilege Verification
+
+**Executed on:** Metasploitable2 (Target VM)
+
+**Purpose:** Verify administrative authorization, administrative group membership, privileged executable permissions, effective process identities, and retained process privileges as part of the supplementary least-privilege assessment.
+
+**Commands used:**
+
+**Sudo Policy Inspection**
+
+```
+sudo cat /etc/sudoers
+```
+Displays the sudo authorization policy, including administrative group rules and configured privilege assignments.
+
+**Administrative Group Membership Verification**
+
+```
+getent group admin
+```
+Retrieves the administrative group entry from the system's configured group database and displays its explicitly listed members.
+
+**SUID and SGID Executable Inventory**
+
+```
+sudo find / -xdev -type f \( -perm 4000 -o -perm -2000 \) -ls
+```
+Identifies regular files with SUID or SGID permission bits on the root filesystem and displays their inode numbers, permissions, ownership, and paths.
+
+The -xdev option restricts the inspection to the starting filesystem.
+
+**Runtime Process Indentity Inspection**
+
+```
+ps -eo pid,ppid,ruser,euser,egroup,comm
+```
+Requests process IDs, parent process IDs, real and effective usernames, effective group names, and command names.
+
+A supplementary numeric identity inspection was performed because the effective username column was not displayed in the initial output.
+
+```
+ps -eo pid,ppid,ruid,euid,rgid,egid,comm
+```
+Displays numeric real and effective user and group IDs for running processes, allowing more precise inspection of service privilege separation.
+
+**Retained Process Privileges and Capabilities**
+
+```
+sudo grep -E '^(Name|Uid|Gid|CapInh|CapPrm|CapEff):' /proc/4554/status /proc/4568/status
+```
+Inspects selected process status attributes, including real, effective, saved, and filesystem user and group IDs, together with inheritable, permitted, and effective Linux capability sets.
+
+PIDs 4554 and 4568 corresponded to ProFTPD and atd at the time of the investigation. Current process IDs should be identified before repeating this command.
+
+**Runtime Evidence Collection**
+
+```
+ps -eo pid,ppid,ruid,euid,rgid,egid,comm > /tmp/f05-runtime-identities.txt
+```
+Capture a point-in-time process identity inventory and saves the output to a text file for documentation.
+
+**Related Findings:**
+
+- [F-05 — Privilege Separation](findings.md)
+
+**Evidence:**
+
+- [Sudo Policy Verification](screenshots/f05-sudo-policy.png)
+- [Administrative Group Membership](screenshots/f05-admin-group.png)
+- [SUID and SGID Executable Inventory](screenshots/f05-suid-sgid-inventory.png)
+- [Runtime Process Identity Inventory](scans/f05-runtime-identities.txt)
+- [Retained Process Privileges and Capabilities](screenshots/f05-retained-privileges.png)
+
+
+#### 4.9.2 Runtime Evidence Integrity Verification
+
+**Executed on:** Metasploitable2 (Target VM), Kali Linux (Analyst VM), and Windows (Host Machine)
+
+**Purpose:** Verify the integrity of the runtime process identity evidence during transfer from the target VM to the analyst VM and subsequently to the Windows host.
+
+**Commands used:**
+
+**Source Evidence Hash — Metasploitable2**
+
+```
+sha256sum /tmp/f05-runtime-identities.txt
+```
+Calculates the SHA-256 hash of the original runtime evidence file.
+
+**Intermediate Evidence Hash — Kali Linux**
+
+```
+sha256sum ~/Downloads/f05-runtime-identities.txt
+```
+Calculates the SHA-256 hash of the transferred evidence file on the analyst VM.
+
+**Destination Evidence Hash — Windows Powershell**
+
+```
+Get-FileHash -Path "$env:USERPROFILE\Downloads\f05-runtime-identites.txt" -Algorithm SHA256
+```
+Calculates the SHA-256 hash of the downloaded evidence file on the Windows host.
+
+**Evidence Handling:**
+
+The runtime evidence was transferred from Metasploitable2 to Kali Linux using SCP and subsequently to the Windows host using a temporary HTTP server bound to Kali Linux's Host-Only IP address.
+
+Legacy SSH compatibility options were applied only to the individual SCP command. No permanent SSH configuration changes were made.
+
+The temporary HTTP server served only the dedicated transfer directory and was stopped after the download.
+
+The SHA-256 hashes matched across all three systems.
+
+SHA-256:
+
+```
+baa22bbaabf5766b009d83861d1a1a7f34e9b417c322a610e8b0975deac9a0e9
+```
+
+**Related Findings:**
+
+- [F-05 — Privilege Separation](findings.md)
+
+**Evidence:**
+
+- [Runtime Process Identity Inventory](scans/f05-runtime-identities.txt)
+
+
 #### 4.10 PostgreSQL Package, Server and Listener Inspection
 
 **Executed on:** Metasploitable2 (Target VM)
@@ -625,6 +771,12 @@ The following scan output and screenshots were collected during the Linux Securi
 - [Password Aging Policy](screenshots/password-aging-policy.png)
 - [Password Policy Configuration](screenshots/password-policy-configuration.png)
 - [Authentication Configuration](screenshots/authentication-configuration.png)
+- [Sudo Policy Verification](screenshots/f05-sudo-policy.png)
+- [Administrative Group Membership](screenshots/f05-admin-group.png)
+- [Directory Permissions Audit](screenshots/f05-directory-permissions.png)
+- [SUID and SGID Executable Inventory](screenshots/f05-suid-sgid-inventory.png)
+- [Runtime Process Identity Inventory](scans/f05-runtime-identities.txt)
+- [Retained Process Privileges and Capabilities](screenshots/f05-retained-privileges.png)
 
 Detailed observations, security implications, and verification limitations are documented in [Findings](findings.md).
 
