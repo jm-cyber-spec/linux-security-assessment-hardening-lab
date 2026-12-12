@@ -90,20 +90,56 @@ These recommendations are proposed actions and should not be considered implemen
 
 **Related Finding:** [F-05 — Privilege Separation](findings.md) 
 
-**Risk Addressed:** Excessive permissions and unnecessary administrative access.
+**Risk Addressed:** Excessive administrative authorization, unnecessary privileged executables, permissive directory permissions, and excessive service execution privileges.
 
 **Recommendations:**
-- Review service process ownership and execution privileges.
-- Use dedicated service accounts with limited permissions where supported.
-- Audit sudo permissions and privileged groups.
-- Review sensitive file and directory permissions.
-- Grant users only the access necessary for their responsibilities.
+
+_Administrative Access_
+
+- Review administrative group membership and the operational necessity of unrestricted sudo privileges.
+- Restrict sudo authorization to the commands and responsibilities required by authorized users.
+- Use visudo when modifying sudo policy to reduce the risk of configuration errors.
+- Review privileged account access periodically.
+
+_Directory Permissions_
+
+- Restrict /root directory permissions to 700 where appropriate.
+- Maintain appropriate ownership and permissions on security-sensitive system directories.
+- Preserve sticky-bit protection on shared temporary directories such as /tmp and /var/tmp.
+
+_Privileged Executables_
+
+- Maintain an inventory of SUID and SGID executables.
+- Review the operational necessity, ownership, permissions, and integrity of privileged executables.
+- Remove unnecessary SUID and SGID permission bits only after evaluating application dependencies and operational requirements.
+- Prioritize reviewing privileged legacy remote-access utilities and other unnecessary privileged programs.
+
+_Service Privilege Separation_
+
+- Review services operating with an effective UID of 0 to determine whether root privileges are necessary.
+- Configure services to operate under dedicated, non-root accounts wherever supported.
+- Preserve necessary privileged parent processes where required for legitimate service functionality.
+- Disable unnecessary legacy remote-access services and service configurations that permit root-level command execution.
+
+_Retained Process Privileges and Capabilities_
+
+- Review the real, effective, saved, and filesystem identities of security-sensitive processes.
+- Assess the operational necessity of retained Linux capabilities, particularly for processes operating with reduced effective privileges.
+- Remove unnecessary retained privileges and capabilities where supported by the operating system and application.
+- Avoid assuming that a non-root effective UID establishes complete privilege relinquishment.
 
 **Validation:**
-- Inspect file and directory permissions.
-- Review privileged user accounts and group memberships.
-- Confirm services operate with appropriate privileges.
-- Verify unnecessary administrative privileges have been removed.
+
+- Review sudo authorization using sudo -l and inspect the applicable sudo policy.
+- Verify administrative group membership and confirm that access aligns with operational requirements.
+- Inspect sensitive directory ownership, permissions, and special permission bits.
+- Repeat the SUID and SGID executable inventory and compare the results against the documented baseline.
+- Inspect real and effective process identities to verify appropriate service execution privileges.
+- Review selected process status attributes and capability sets to confirm that unnecessary retained privileges have been removed.
+- Verify that required services remain functional following any privilege-related changes.
+- Document remediation results, supporting evidence, and remaining limitations.
+
+All privilege-related changes should be evaluated for compatibility with the legacy Metasploitable2 environment before implementation. These recommendations remain proposed actions until remediation has been performed and validated.
 
 **2.6 Establish a Linux Security Hardening Baseline**
 
