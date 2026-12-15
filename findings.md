@@ -74,38 +74,133 @@ The Nmap observation supports that Telnet is exposed on TCP port 23. No Telnet a
 
 **Observation:**
 
-An authentication configuration review of the Metasploitable2 target ("192.168.56.104") identified the following:
-- The "root" and "msfadmin" accounts have passwords set, with last recorded password changes on 18 May 2010 and 16 March 2010, respectively.
-- Both accounts have a maximum password age of 99,999 days, effectively disabling routine password expiry through this setting.
-- `/etc/login.defs` specifies `PASS_MAX_DAYS 99999`, `PASS_MIN_DAYS 0`, and `PASS_WARN_AGE 7`.
-- The `/etc/pam.d/common-password` configuration contains `pam_unix.so nullok obscure md5`. These options indicate a legacy password-management configuration; however, the effective password-hashing behavior, password-strength enforcement, and acceptance of empty passwords were not independently verified.
-- The `/etc/pam.d/common-auth` configuration was inspected and contains a `pam_unix.so` authentication rule with the `nullok_secure` option. The effective behavior of this option has not been verified for the installed PAM version, and its effect on authentication remains unconfirmed. No `pam_tally` or `pam_faillock` rule was observed in the inspected file; authentication controls elsewhere were not comprehensively assessed.
+The authentication security assessment of the Metasploitable2 target (`192.168.56.104`) identified default credential usage, legacy password-management configurations, and authentication settings requiring security review.
 
-**Severity:** Medium — The observed password-aging settings and legacy authentication configuration may weaken account security. The actual impact depends on password strength, effective PAM behavior, and other authentication controls.
+**Account Security and Administrative Authorization**
 
-**Evidence Confidence:** Medium — Password-aging settings and selected PAM configuration entries were inspected. However, effective password-policy enforcement and authentication behavior were not independently tested.
+- AUTH-01: Successful authentication using the default credentials associated with the `msfadmin` account was previously confirmed within the authorized lab.
+- The `msfadmin` account is a member of the administrative group and has unrestricted sudo authorization, as documented under Finding F-05.
+- The `root` and `msfadmin` accounts have passwords set, with last recorded password changes on 18 May 2010 and 16 March 2010, respectively.
+- Both accounts have a maximum password age of 99,999 days.
 
-**Assessment Limitations:** Actual password strength, password-hash formats, empty-password authentication, account-lockout behavior, and authentication controls outside the inspected configuration files remain unverified. No password guessing or exploitation was performed.
+**PAM Authentication Configuration**
+
+- AUTH-02: Inspection of `/etc/pam.d/common-auth` identified the active directive `auth requisite pam_unix.so nullok_secure`. The `nullok_secure` option represents a legacy conditional allowance for empty-password authentication associated with secure terminals. Its effective behavior was not independently tested.
+- AUTH-03: Inspection of `/etc/securetty` identified 261 active terminal entries, including console, serial, virtual, pseudo-terminal, and legacy remote-access entries. Their presence does not independently establish that remote root authentication is permitted.
+- AUTH-04: A targeted inspection of `/etc/shadow` returned no account names with empty password fields. Stored password hashes were not displayed or collected.
+- No active `pam_tally` or `pam_faillock` directive was observed in the inspected common authentication configuration. Account-lockout controls elsewhere were not comprehensively assessed.
+
+**SSH Authentication Configuration**
+
+- AUTH-05: Inspection of `/etc/pam.d/sshd` confirmed that SSH includes the common PAM authentication, account, session, and password configurations. Inspection of `/etc/ssh/sshd_config` also identified `UsePAM yes`.
+- AUTH-06: The SSH configuration contains `PermitRootLogin yes`, indicating that direct root authentication is permitted at the configuration level, subject to applicable authentication requirements.
+- AUTH-07: The configuration contains `PermitEmptyPasswords no`, explicitly prohibiting empty-password authentication through the applicable SSH password authentication mechanism.
+- The configuration also contains `PubkeyAuthentication yes` and `ChallengeResponseAuthentication no`.
+- AUTH-08: No explicit `PasswordAuthentication` directive was identified by the targeted configuration inspection. The installed `sshd_config` manual documents its default value as `yes`. Password authentication is therefore expected to be enabled under the documented default, although effective runtime settings were not independently verified.
+
+**Password Aging Configuration**
+
+- AUTH-09: Inspection of `/etc/login.defs` identified the following password-aging defaults:
+
+| Configuration Directive | Observed Value |
+|-------------------------|----------------|
+| PASS_MAX_DAYS | 99999 |
+| PASS_MIN_DAYS | 0 |
+| PASS_WARN_AGE | 7 |
+
+The maximum password age effectively permits extended password validity. These settings represent account-management defaults and do not independently establish the effective pasword-aging policy of every existing account.
+
+**Password Hashing and Quality Configuration**
+
+Inspection of `/etc/pam.d/common-password` identified the following active directive:
+
+`password requisite pam_unix.so nullok obscure md5`
+
+-AUTH-10: The `md5` option configures legacy MD5-crypt password hashing for applicable password changes. The hashing algorithms used by existing stored passwords were not independently verified.
+-AUTH-11: The `obscure` option enables basic password quality checks. The exact requirements and effective enforcement of these checks were not tested.
+-AUTH-12: The alternative `pam_cracklib.so` directive is commented out. No explicit minimum password length or password history requirement was identified in the active password-management directive.
+
+The `nullok` option permits changing an existing empty password. Its presence in the password-management configuration does not independently establish an empty-password authentication bypass.
+
+**Severity:** High (Provisional) — Confirmed default credential usage associated with an account having unrestricted sudo authorization presents a significant authentication security concern. Exposed remote services and legacy authentication configurations may increase the potential likelihood and impact of unauthorized access.
+
+The assessed likelihood is Medium and the potential impact is High. The isolated Host-Only lab limits network exposure. Unauthorized remote authentication and successful privilege escalation were not demonstrated.
+
+**Evidence Confidence:** High — Account security information, administrative authorization, PAM configuration, secure terminal entries, empty-password field inspection, SSH configuration, documented SSH defaults, and password-management settings support the identified observations.
+
+Confidence in the provisional risk classification remains Medium because effective runtime authentication behavior, unauthorized remote access, and exploitability were not comprehensively established.
+
+**Assessment Limitations:**
+
+- Actual password strength beyond the confirmed default credential usage was not assessed.
+- Existing stored password-hash formats were not inspected.
+- Effective behavior of the `nullok_secure` option was not independently tested.
+- The secure terminal configuration does not independently establish remote root authentication.
+- Effective runtime SSH authentication settings were not independently verified.
+- Direct SSH root authentication and empty-password authentication bypass were not tested.
+- Account-lockout behavior and authentication controls outside the inspected configurations were not comprehensively assessed.
+- Actual password quality enforcement was not tested.
+- No password guessing, unauthorized access, privilege escalation, or exploitation was performed.
 
 **Potential Impact:**
-- Weak password-management controls can increase the likelihood of unauthorized access.
-- Legacy password hashing and permissive authentication settings may increase risk if credentials are exposed or accounts are misconfigured.
+
+- Default credentials may enable unauthorized access if the affected account is reachable through an applicable authentication service.
+- Compromise of the `msfadmin` account could provide administrative access through its unrestricted sudo authorization.
+- Permissive privileged-account authentication settings may increase the potential impact of credential compromise.
+- Legacy password hashing may provide weaker resistance to offline password guessing if stored password hashes are exposed.
+- Insufficient password quality controls may increase the likelihood of weak password selection.
 
 **Recommendation:**
-- Review password-aging requirements and account security policies.
-- Use modern, supported password-hashing algorithms.
-- Review whether empty-password authentication should be permitted.
-- Assess account-lockout or login rate-limiting protections.
-- Enforce appropriate password-strength requirements.
-- Restrict privileged account access.
 
-**Suggested Evidence:**
+- Replace default credentials with strong, unique passwords.
+- Review administrative group membership and restrict sudo authorization according to operational requirements.
+- Disable direct SSH root authentication where operationally appropriate.
+- Prefer securely configured SSH public-key authentication and restrict password-based authentication where feasible.
+- Review legacy empty-password allowances and secure terminal configurations.
+- Maintain restrictions against empty-password authentication.
+- Adopt modern, supported password-hashing algorithms through migration to a maintained operating system.
+- Enforce appropriate password quality requirements and review account-lockout or login rate-limiting protections.
+- Establish password-aging requirements based on account security risks and operational needs.
+- Disable unnecessary legacy remote-access services.  
+
+**Evidence:**
+
+Original assessment evidence:
+
 - [Password Aging Policy](screenshots/password-aging-policy.png)
 - [Password Policy Configuration](screenshots/password-policy-configuration.png)
 - [Authentication Configuration](screenshots/authentication-configuration.png)
 
+Supplementary authentication evidence:
+
+- [Common PAM Authentication Configuration](screenshots/f02-common-auth.png)
+- [Secure Terminal Configuration](scans/f02-securetty.txt)
+- [Empty Password Field Check](screenshots/f02-empty-password-check.png)
+- [SSH PAM Configuration](screenshots/f02-ssh-pam.png)
+- [SSH Authentication Configuration](screenshots/f02-ssh-auth-config.png)
+- [SSH Authentication Defaults](screenshots/f02-ssh-auth-defaults.png)
+- [Password Aging Configuration Defaults](screenshots/f02-password-aging.png)
+- [Password Hashing and Quality Configuration](screenshots/f02-password-quality.png)
+
+Related assessment evidence:
+
+- [Nmap Service Version Scan](scans/nmap-service-versions.txt)
+- [Sudo Privileges Verification](screenshots/sudo-privileges.png)
+- [Sudo Policy Verification](screenshots/f05-sudo-policy.png)
+- [Administrative Group Membership](screenshots/f05-admin-group.png)
+- [Finding F-05 — Privilege Separation](#finding-f-05--privilege-separation)
+
 **Verification Status:**
-Password status, password-aging settings, and selected PAM configuration files were inspected. Actual password strength, default credential usage, account-lockout behavior across all authentication services, and existing password hash formats were not verified. No password guessing or exploitation was performed.
+
+The supplementary authentication security investigation is complete within the defined assessment scope.
+
+Default credential usage, administrative authorization, selected PAM configurations, secure terminal entries, empty-password field inspection, SSH configuration, documented SSH defaults, and password-management settings were assessed.
+
+Seven supplementary screenshots and one text evidence file were collected. The integrity of the secure terminal configuration evidence was verified through SHA-256 comparisons following its transfer and repository upload.
+
+The finding remains provisional because effective runtime authentication behavior, unauthorized remote access, and exploitability were not comprehensively established.
+
+No remediation or post-remediation validation was performed.
 
 ---
 
@@ -712,7 +807,7 @@ The controlled educational security assessment examined six security areas on th
 | Finding | Security Area | Severity | Evidence Confidence |
 |---------|---------------|----------|---------------------|
 | F-01 | Telnet Service Exposure | Medium | High |
-| F-02 | Authentication and Password Policy | Medium | Medium |
+| F-02 | Authentication and Password Policy | High (Provisional) | High |
 | F-03 | Excessive Network Service Exposure | Medium | High |
 | F-04 | Potentially Outdated Software | Medium (Provisional) | Medium |
 | F-05 | Privilege Separation | Low (Provisional) | High |
@@ -722,6 +817,8 @@ The controlled educational security assessment examined six security areas on th
 
 Severity classifications have been assigned where supported by the available evidence. These ratings reflect the isolated lab environment and may differ from those applicable to production systems.
 
+F-02 remains provisional despite completion of the supplementary authentication security investigation. Confirmed default credential usage and unrestricted administrative authorization support the assigned severity, while effective runtime authentication behavior, unauthorized remote access, and exploitability remain incompletely verified.
+
 F-04 remains provisional because certain vulnerability prerequisites, patch applicability, and exploitability have not been fully verified.
 
 F-05 remains provisional because the operational necessity of the observed privileges and the existence of exploitable privilege-escalation paths were not established, despite completion of the supplementary privilege-separation investigation.
@@ -730,7 +827,7 @@ F-06 consolidates security hardening recommendations and does not represent an a
 
 No exploitation, security remediation, or post-remediation validation was performed during this assessment.
 
-**Overall Assessment Status:** Initial assessment and risk classification completed; selected technical verification and remediation activities remain pending. 
+**Overall Assessment Status:** Initial assessment, risk classification, and supplementary authentication, software security-update, and privilege-separation investigations have been completed within the defined assessment scope. Selected technical uncertainties, remediation, and post-remediation validation remain outstanding.
 
 ## 5. Assessment Limitations
 
