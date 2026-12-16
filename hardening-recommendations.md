@@ -31,7 +31,7 @@ These recommendations are proposed actions and should not be considered implemen
 
 **2.2 Strengthen Authentication Security**
 
-**Related Finding:** [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and0password-policy)
+**Related Finding:** [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and-password-policy)
 
 **Risk Addressed:** Unauthorized access through default or weak credentials, permissive privileged-account authentication settings, legacy password hashing, and insufficient authentication security controls.
 
@@ -58,14 +58,14 @@ _PAM Authentication and Secure Terminal Configuration_
 - Review legacy empty-password allowances in the PAM authentication configuration.
 - Remove unnecessary empty-password authentication allowances where supported.
 - Review secure terminal entries and remove unnecessary entries where operationally appropriate.
-- Review account-lockout or login rate-limiting controls to reduce the risk of reported unauthorized authentication authentication attempts.
+- Review account-lockout or login rate-limiting controls to reduce the risk of reported unauthorized authentication attempts.
 
  _Password Hashing and Quality Controls_
 
- - Adopt modern, supported password-hashing algorithms through migration to a maintained operating systems.
- - Enforce appropriate password length and quality requirements using supported password-management mechanisms.
- - Review password history requirements where applicable.
- - Avoid relying solely on legacy password quality controls.
+- Adopt modern, supported password-hashing algorithms through migration to a maintained operating system.
+- Enforce appropriate password length and quality requirements using supported password-management mechanisms.
+- Review password history requirements where applicable.
+- Avoid relying solely on legacy password quality controls.
 
 _Password Aging and Credential Management_
 
