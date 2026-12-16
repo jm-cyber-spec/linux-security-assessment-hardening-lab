@@ -31,22 +31,64 @@ These recommendations are proposed actions and should not be considered implemen
 
 **2.2 Strengthen Authentication Security**
 
-**Related Finding:** [F-02 — Authentication and Password Policy](findings.md)
+**Related Finding:** [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and0password-policy)
 
-**Risk Addressed:** Unauthorized access through weak or predictable credentials.
+**Risk Addressed:** Unauthorized access through default or weak credentials, permissive privileged-account authentication settings, legacy password hashing, and insufficient authentication security controls.
 
 **Recommendations:**
+
+_Account Security and Administrative Access_
+
 - Replace default credentials with strong, unique passwords.
-- Enforce an appropriate password policy.
-- Disable unnecessary user accounts.
-- Restrict privileged account access.
+- Review user accounts and disable unnecessary accounts where operationally appropriate.
+- Review administrative group membership and restrict sudo authorization according to operational requirements.
 - Implement multifactor authentication where supported.
 
+
+_SSH Authentication Security_
+
+- Disable direct SSH root authentication where operationally appropriate.
+- Prefer securely configured SSH public-key authentication.
+- Restrict password-based SSH authentication where feasible, after verifying that authorized key-based access is functional.
+- Maintain restrictions against empty-password authentication.
+- Restrict remote administrative access to authorized systems and disable unnecessary legacy remote-access services.
+
+_PAM Authentication and Secure Terminal Configuration_
+
+- Review legacy empty-password allowances in the PAM authentication configuration.
+- Remove unnecessary empty-password authentication allowances where supported.
+- Review secure terminal entries and remove unnecessary entries where operationally appropriate.
+- Review account-lockout or login rate-limiting controls to reduce the risk of reported unauthorized authentication authentication attempts.
+
+ _Password Hashing and Quality Controls_
+
+ - Adopt modern, supported password-hashing algorithms through migration to a maintained operating systems.
+ - Enforce appropriate password length and quality requirements using supported password-management mechanisms.
+ - Review password history requirements where applicable.
+ - Avoid relying solely on legacy password quality controls.
+
+_Password Aging and Credential Management_
+
+- Establish password-aging requirements based on account security risks and operational needs.
+- Require credential replacement when default credentials, suspected compromise, or confirmed credential exposure are identified.
+- Review effective password-aging settings for existing accounts rather than relying solely on account-management defaults.
+
 **Validation:**
-- Review user accounts and authentication settings.
-- Confirm unnecessary accounts are disabled.
-- Verify password policy settings.
-- Review privileged account access.
+
+- Verify that default credentials have been replaced without recording or exposing plaintext passwords.
+- Review account status, administrative group membership, and sudo authorization.
+- Inspect SSH configuration and verify effective authentication settings using methods supported by the installed SSH version.
+- Confirm that authorized administrative access remains functional following authentication-related changes.
+- Verify that direct SSH root authentication and empty-password authentication are restricted as intended.
+- Review PAM authentication and secure terminal configurations following approved changes.
+- Verify password hashing and quality configuration without exposing stored password hashes.
+- Validate password quality enforcement and authentication rate-limiting controls through controlled testing where supported.
+- Review effective password-aging settings for relevant existing accounts.
+- Document remediation results, supporting evidence, unsupported controls, and remaining assessment limitations.
+
+All authentication-related changes should be evaluated for compatibility with the legacy Metasploitable2 environment before implementation. Authorized administrative access and a suitable recovery method should be maintained throughout remediation. 
+
+These recommendations remain proposed actions until remediation has been performed and validated.
 
 **2.3 Reduce Unnecessary Network Services**
 
