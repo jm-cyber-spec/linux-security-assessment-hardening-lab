@@ -108,7 +108,7 @@ The authentication security assessment of the Metasploitable2 target (`192.168.5
 | PASS_MIN_DAYS | 0 |
 | PASS_WARN_AGE | 7 |
 
-The maximum password age effectively permits extended password validity. These settings represent account-management defaults and do not independently establish the effective pasword-aging policy of every existing account.
+The maximum password age effectively permits extended password validity. These settings represent account-management defaults and do not independently establish the effective password-aging policy of every existing account.
 
 **Password Hashing and Quality Configuration**
 
@@ -116,9 +116,9 @@ Inspection of `/etc/pam.d/common-password` identified the following active direc
 
 `password requisite pam_unix.so nullok obscure md5`
 
--AUTH-10: The `md5` option configures legacy MD5-crypt password hashing for applicable password changes. The hashing algorithms used by existing stored passwords were not independently verified.
--AUTH-11: The `obscure` option enables basic password quality checks. The exact requirements and effective enforcement of these checks were not tested.
--AUTH-12: The alternative `pam_cracklib.so` directive is commented out. No explicit minimum password length or password history requirement was identified in the active password-management directive.
+- AUTH-10: The `md5` option configures legacy MD5-crypt password hashing for applicable password changes. The hashing algorithms used by existing stored passwords were not independently verified.
+- AUTH-11: The `obscure` option enables basic password quality checks. The exact requirements and effective enforcement of these checks were not tested.
+- AUTH-12: The alternative `pam_cracklib.so` directive is commented out. No explicit minimum password length or password history requirement was identified in the active password-management directive.
 
 The `nullok` option permits changing an existing empty password. Its presence in the password-management configuration does not independently establish an empty-password authentication bypass.
 
