@@ -571,7 +571,7 @@ Displays PAM password-management configuration, including active password hashin
 - [Empty Password Field Check](screenshots/f02-empty-password-check.png)
 - [SSH PAM Configuration](screenshots/f02-ssh-pam.png)
 - [SSH Authentication Configuration](screenshots/f02-ssh-auth-config.png)
-- [SSH Authentication Defaults](screenshots/f02-ssh-defaults.png)
+- [SSH Authentication Defaults](screenshots/f02-ssh-auth-defaults.png)
 - [Password Aging Configuration Defaults](screenshots/f02-password-aging.png)
 - [Password Hashing and Quality Configuration](screenshots/f02-password-quality.png)
 
@@ -627,7 +627,7 @@ The SHA-256 hashes reported for the source, intermediate, and destination copies
 
 | Verification Parameter | Recorded Value |
 |------------------------|----------------|
-| File Size | 1.964 bytes |
+| File Size | 1,964 bytes |
 | Newline Count | 277 |
 | Hash Algorithm | SHA-256 |
 
@@ -708,7 +708,7 @@ Retrieves the administrative group entry from the system's configured group data
 **SUID and SGID Executable Inventory**
 
 ```
-sudo find / -xdev -type f \( -perm 4000 -o -perm -2000 \) -ls
+sudo find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -ls
 ```
 Identifies regular files with SUID or SGID permission bits on the root filesystem and displays their inode numbers, permissions, ownership, and paths.
 
