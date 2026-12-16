@@ -479,12 +479,171 @@ cat /etc/pam.d/common-password
 ```
 Displays PAM authentication and password policy configuration.
 
-**Related Findings:** F-02 — Authentication and Password Policy.
+**Related Findings:**
+
+- [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and-password-policy)
 
 **Evidence:**
 - [Password Aging Policy](screenshots/password-aging-policy.png)
 - [Password Policy Configuration](screenshots/password-policy-configuration.png)
 - [Authentication Configuration](screenshots/authentication-configuration.png)
+
+
+#### 4.8.1 Supplementary Authentication Security Verification
+
+**Executed on:** Metasploitable2 (Target VM)
+
+**Purpose:** Inspect PAM authentication settings, secure terminal configuration, empty password fields, SSH authentication settings and documented defaults, password-aging configuration, and password quality controls as part of the supplementary authentication security assessment.
+
+**Commands used:**
+
+**Common PAM Authentication Inspection**
+
+```
+cat /etc/pam.d/common-auth
+```
+Displays the common PAM authentication configuration, including active authentication modules, control flags, and module options.
+
+**Secure Terminal Configuration Inspection**
+
+```
+cat /etc/securetty
+```
+Displays terminal entries configured for use by authentication mechanisms that consult the secure terminal configuration.
+
+**Empty Password Field Inspection**
+
+```
+sudo awk -F: '$2 == "" {print $1}' /etc/shadow
+```
+Identifies account names with empty password fields without displaying stored password hashes.
+
+**SSH PAM Configuration Inspection**
+
+```
+cat /etc/pam.d/sshd
+```
+Displays the SSH-specific PAM configuration and its references to common authentication, account, session, and password-management configurations.
+
+**SSH Authentication Configuration Inspection**
+
+```
+sudo grep -Ei '^[[:space:]]*(UsePAM|PermitRootLogin|PermitEmptyPasswords|PasswordAuthentication|PubkeyAuthentication|ChallengeResponseAuthentication|AllowUsers|DenyUsers|AllowGroups|DenyGroups)[[:space:]]' /etc/ssh/sshd_config
+```
+Searches the SSH server configuration for selected uncommented authentication and access-control directives.
+
+This inspection identifies explicit configuration settings rather than independently establishing the effective runtime configuration.
+
+**SSH Authentication Defaults Inspection**
+
+```
+man sshd_config | grep -A 8 '^[[:space:]]*PasswordAuthentication'
+```
+
+Searches the locally installed SSH server configuration manual for references to password authentication and displays the surrounding documentation.
+
+The documented defaults support interpretation of directives not explicitly present in the inspected configuration.
+
+**Password Aging Configuration Inspection**
+
+```
+grep -E '^[[:space:]]*PASS_(MAX_DAYS|MIN_DAYS|WARN_AGE|MIN_LEN)[[:space:]]' /etc/login.defs
+```
+Identifies selected uncommented password-aging and minimum-length configuration directives.
+
+These settings represent account-management defaults rather than independently establishing the effective policy of every existing account.
+
+**Password Hashing and Quality Configuration Inspection**
+
+```
+cat /etc/pam.d/common-password
+```
+Displays PAM password-management configuration, including active password hashing and quality-checking options and commented-out alternative modules.
+
+**Related Findings:**
+
+- [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and-password-policy)
+
+**Evidence:**
+
+- [Common PAM Authentication Configuration](screenshots/f02-common-auth.png)
+- [Secure Terminal Configuration](scans/f02-securetty.txt)
+- [Empty Password Field Check](screenshots/f02-empty-password-check.png)
+- [SSH PAM Configuration](screenshots/f02-ssh-pam.png)
+- [SSH Authentication Configuration](screenshots/f02-ssh-auth-config.png)
+- [SSH Authentication Defaults](screenshots/f02-ssh-defaults.png)
+- [Password Aging Configuration Defaults](screenshots/f02-password-aging.png)
+- [Password Hashing and Quality Configuration](screenshots/f02-password-quality.png)
+
+
+#### 4.8.2 Secure Terminal Evidence Integrity Verification
+
+**Executed on:** Metasploitable2 (Target VM), Kali Linux (Analyst VM), and Windows (Host Machine)
+
+**Purpose:** Preserve the complete secure terminal configuration and verify the integrity of the text evidence during transfer from the target VM to the analyst VM, Windows host, and repository.
+
+**Commands used:**
+
+**Source Evidence Collection — Metasploitable2**
+
+```
+cat /etc/securetty > ~/f02-securetty.txt
+```
+Exports the complete secure terminal configuration to a text file without modifying the original configuration.
+
+**Source Evidence Size and Line Count — Metasploitable2**
+
+```
+wc -lc ~/f02-securetty.txt
+```
+Displays the newline count and byte size of the exported evidence file.
+
+**Source Evidence Hash — Metasploitable2**
+
+```
+sha256sum ~/f02-securetty.txt
+```
+Calculates the SHA-256 hash of the original exported evidence file.
+
+**Intermediate and Destination Evidence Verification**
+
+SHA-256 verification was reported on Kali Linux and the Windows host using `sha256sum` and PowerShell's `Get-FileHash`, respectively.
+
+**Evidence Handling:**
+
+The complete secure terminal configuration was retained as text evidence because its length exceeded the practical limits of a single terminal screenshot.
+
+The evidence was transferred from Metasploitable2 to Kali Linux using SCP and subsequently to the Windows host using a temporary HTTP server bound to Kali Linux's Host-Only IP address.
+
+Legacy SSH compatibility options were restricted to the individual transfer command. No permanent SSH configuration changes were made.
+
+The temporary HTTP server served a dedicated evidence transfer directory and was stopped after the download.
+
+The evidence file was uploaded to the repository without manually recreating or modifying its contents.
+
+The SHA-256 hashes reported for the source, intermediate, and destination copies matched.
+
+**Evidence Integrity Metadata:**
+
+| Verification Parameter | Recorded Value |
+|------------------------|----------------|
+| File Size | 1.964 bytes |
+| Newline Count | 277 |
+| Hash Algorithm | SHA-256 |
+
+SHA-256:
+
+```
+83ea7ab18ab8d804d2d6205ace93eb93d117dc2086e6a431f0431f73a3a6cf5c
+```
+
+**Related Findings:**
+
+- [F-02 — Authentication and Password Policy](findings.md#finding-f-02--authentication-and-password-policy)
+
+**Evidence:**
+
+- [Secure Terminal Configuration](scans/f02-securetty.txt)
 
 
 #### 4.9 User Privileges and File Permission Inspection
@@ -587,7 +746,7 @@ Captures a point-in-time process identity inventory and saves the output to a te
 
 **Related Findings:**
 
-- [F-05 — Privilege Separation](findings.md#finding-f05--privilege-separation)
+- [F-05 — Privilege Separation](findings.md#finding-f-05--privilege-separation)
 
 **Evidence:**
 
@@ -645,7 +804,7 @@ baa22bbaabf5766b009d83861d1a1a7f34e9b417c322a610e8b0975deac9a0e9
 
 **Related Findings:**
 
-- [F-05 — Privilege Separation](findings.md#finding-f05--privilege-separation)
+- [F-05 — Privilege Separation](findings.md#finding-f-05--privilege-separation)
 
 **Evidence:**
 
@@ -771,6 +930,14 @@ The following scan output and screenshots were collected during the Linux Securi
 - [Password Aging Policy](screenshots/password-aging-policy.png)
 - [Password Policy Configuration](screenshots/password-policy-configuration.png)
 - [Authentication Configuration](screenshots/authentication-configuration.png)
+- [Common PAM Authentication Configuration](screenshots/f02-common-auth.png)
+- [Secure Terminal Configuration](scans/f02-securetty.txt)
+- [Empty Password Field Check](screenshots/f02-empty-password-check.png)
+- [SSH PAM Configuration](screenshots/f02-ssh-pam.png)
+- [SSH Authentication Configuration](screenshots/f02-ssh-auth-config.png)
+- [SSH Authentication Defaults](screenshots/f02-ssh-auth-defaults.png)
+- [Password Aging Configuration Defaults](screenshots/f02-password-aging.png)
+- [Password Hashing and Quality Configuration](screenshots/f02-password-quality.png)
 - [Sudo Policy Verification](screenshots/f05-sudo-policy.png)
 - [Administrative Group Membership](screenshots/f05-admin-group.png)
 - [Directory Permissions Audit](screenshots/f05-directory-permissions.png)
