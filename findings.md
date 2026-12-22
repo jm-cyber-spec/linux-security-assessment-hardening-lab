@@ -761,42 +761,133 @@ No remediation was performed.
 
 ### Finding F-06 — Security Hardening Baseline 
 
-**Observation:** The assessment identified several areas requiring security configuration review, including:
-- Legacy network services
-- Authentication security
-- Network service exposure
-- Software maintenance
-- Linux permissions
-- Access restrictions and logging
+**Observation:**
 
-**Severity:** Not Separately Rated — This section consolidates hardening recommendations arising from the preceding findings rather than documenting an additional independently verified vulnerability.
+The security hardening baseline assessment consolidates the findings documented under F-01 through F-05 and incorporates supplementary operating system, network security, logging and monitoring investigations performed on the Metasploitable2 target.
 
-**Evidence Confidence:** Not Applicable — The recommendations are informed by the preceding assessments, whose evidence confidence is documented individually.
+_Operating System and Kernel Security_
 
-**Assessment Limitations:** No hardening changes were implemented or validated during this assessment. The completeness of the proposed baseline against a formal security benchmark was not evaluated.
+- The target operating system was identified as Ubuntu 8.04 (Hardy).
+- The running Linux kernel release was identified as `2.6.24-16-server`.
+- The installed `linux-image-2.6.24-16-server` package version is `2.6.24-16.30`.
+-  The `linux-image-server` metapackage version `2.6.24.16.18` is installed.
+-  No newer kernel image package appeared in the inspected package inventory.
+-  Ubuntu officially confirmed that Ubuntu 8.04 reached end of life on 9 May 2013.
+-  Additional software security-update gaps are documented under Finding F-04.
 
-**Potential Impact:** 
-- Missing or inconsistent security controls may increase the likelihood and impact of unauthorized access.
-- Insufficient monitoring may also delay the detection of suspicious activity.
+_Network Security and Firewall Configuration_
+
+- The inspected IPv4 and Ipv6 filter tables contained no configuration filtering rules.
+- The INPUT, FORWARD, and OUTPUT chains had default ACCEPT policies in both filter tables.
+- IPv6 addresses were configured on the loopback and Ethernet interfaces.
+- The Ethernet interface had a link-local IPv6 address. No global-scope IPv6 address appeared in the inspected output.
+- IPv4 and IPv6 forwarding were both disabled at runtime.
+- Legacy service exposure and other network service findings are documented under F-01 and F-03.
+
+_Authentication and Privilege Management_
+
+- Default credential usage and legacy authentication configurations are documented under F-02.
+- Administrative authorization, directory permissions, privileged executables, service execution identities, and retained process privileges are documented under F-05.
+- Selected authentication and privilege-separation controls were present, while several configurations require further hardening or operational review.
+
+_Logging and Security Monitoring_
+
+- Inspection of `/etc/syslog.conf` identified dedicated authentication, daemon, kernel, mail, user, and general system logging destinations.
+- The inspected authentication, daemon, kernel, and system log files were non-empty and owned by `syslog:adm` with permissions of `0640`.
+- The `/var/log` directory was owned by `root:root` with permissions of `0755`.
+- The `msfadmin` account was explicitly listed as a member of the `adm` group.
+- No SSH authentication outcome messages matching the initial search patterns were identified in the current authentication log during the original investigation.
+- Supplementary inspection identified nine matching SSH authentication outcome messages in `/var/log/auth.log.0` and none in `/var/log/auth.log.1.gz`.
+- Daily and weekly `sysklogd` rotation scripts were identified, with configured `savelog` rotation cycle counts of seven and four, respectively.
+- Archived authentication logs provided evidence consistent with log rotation and compression.
+- The original weekly log selection output did not include `/var/log/auth.log`. During subsequent evidence collection, the weekly selection included eleven log files, including `/var/log/auth.log`.
+- The installed `syslogd-listfiles` documentation confirmed that the complete inventory and weekly rotation selection are distinct.
+- No remote syslog forwarding destination was observed in the inspected logging configuration.  
+
+**Severity:** Not Separately Rated — This finding consolidates verified security control observations and hardening requirements rather than assigning an additional independent vulnerability severity.
+
+**Evidence Confidence:** High — Operating system identification, installed kernel packages, firewall policies, network forwarding settings, logging configuration, log permissions, archived authentication messages, and log rotation directives were directly inspected. Confidence applies to the verified assessment scope and does not establish comprehensive benchmark compliance.
+
+**Assessment Limitations:** 
+
+- No formal CIS Linux Benchmark compliance assessment was performed.
+- Individual kernel vulnerability applicability was not asssessed.
+- Other firewall tables and external network filtering controls were not comprehensively inspected.
+- IPv6 service rechability was not tested.
+- Persistence of IP forwarding settings across reboots was not verified.
+- Complete effective access to security logs was not established.
+- Historical SSH authentication message counts do not establish the number of unique authentication attempts or distinguish successful from failed authentication.
+- Consistent scheduled log rotation execution and actual retention duration remain unverified.
+- External monitoring, centralized log collection and security alerting were not comprehensively assessed.
+- No hardening changes, exploitation or post-remediation validation was performed.
+
+**Potential Impact:**
+
+- Unsupported operating system may remain exposed to security weaknesses for which official security updates are unavailable.
+- Unrestricted host firewall policies may increase exposure to unnecessary network services.
+- Weak authentication and excessive privileges may increase the impact of unauthorized access.
+- Insufficient monitoring and centralized log collection may delay the detection and investigation of suspicious activity.
 
 **Recommendation:**
-- Establish a documented Linux security baseline.
-- Review authentication and access control policies.
-- Review file permissions and privileged accounts.
-- Apply security updates where supported.
-- Refer to the CIS Linux Benchmarks where applicable.
+
+- Migrate production workloads to a supported operating system.
+- Implement appropriate IPv4 and IPv6 firewall policies.
+- Disable unnecessary and insecure network services.
+- Strengthen authentication and privileged-account security.
+- Review administrative authorization and service privileges according to operational requirements.
+- Maintain restrictive log permissions and appropriate log retention policies.
+- Implement centralized security logging, monitoring and alerting where appropriate.
+- Develop a formal security hardening baseline using an applicable security benchmark.
+- Retain Metasploitable2 within its isolated educational lab environment.
+
+**Evidence:**
+
+_Operating System and Kernel_
+
+- [Running Kernel Identification](screenshots/f06-kernel-release.png)
+- [Operating System Release](screenshots/f06-os-release.png)
+- [Installed Kernel Packages](screenshots/f06-kernel-packages.png)
+
+_Network Security and Firewall Configuration_
+
+- [IPv4 Firewall Policy](screenshots/f06-ipv4-firewall.png)
+- [IPv6 Firewall Policy](screenshots/f06-ipv6-firewall.png)
+- [IPv6 Interface Configuration](screenshots/f06-ipv6-interfaces.png)
+- [IP Forwarding Configuration](screenshots/f06-ip-forwarding.png)
+
+_Logging and Security Monitoring_
+
+- [System Logging Configuration](screenshots/f06-syslog-config.png)
+- [Security Log File Permissions](screenshots/f06-log-file-permissions.png)
+- [Log Directory Permissions](screenshots/f06-log-directory-permissions.png)
+- [Security Log Access Group](screenshots/f06-log-access-group.png)
+- [Authentication Log Archives](screenshots/f06-auth-log-archives.png)
+- [Historical SSH Authentication Events](screenshots/f06-historical-ssh-events.png)
+- [Log Rotation Mechanism](screenshots/f06-log-rotation-mechanism.png)
+- [Log Rotation and Retention Policy](screenshots/f06-log-rotation-policy.png)
+- [Weekly Log Rotation Selection](screenshots/f06-weekly-log-selection.png)
+- [Daily Log Rotation Selection](screenshots/f06-daily-log-selection.png)
+- [Complete Log File Inventory](screenshots/f06-complete-log-inventory.png)
+- [Log Selection Documentation](screenshots/f06-log-selection-docs.png)
+- [Authentication Log Selection Documentation](screenshots/f06-auth-log-selection-docs.png)
+
+**Vendor Reference:**
+
+- [Ubuntu 8.04 End of Life Announcement — 9 May 2013](https://lists.ubuntu.com/archives/ubuntu-announce/2013-May/000173.html)
 
 **Supporting Documentation:**
-- [Security Findings And Assessment Summary](#4-assessment-summary)
+- [Security Assessment Summary](#4-assessment-summary)
 - [Hardening Recommendations](hardening-recommendations.md)
+- [Commands Used](commands-used.md)
 
 **Future Validation Activities:** 
+
 - Develop a formal Linux hardening checklist based on an appropriate security benchmark.
 - Implement approved hardening measures in a controlled test environment.
 - Capture configuration evidence before and after remediation.
-- Verify that implemented controls are effective and document the results. 
+- Verify the effectiveness of implemented controls and document the results. 
 
-**Verification Status:** Recommendations documented; implementation and post-remediation validation not performed.
+**Verification Status:** The supplementary security hardening baseline investigation is complete within the defined assessment scope. Identified security control gaps and existing controls are supported by the collected evidence. Hardening implementation and post-remediation validation remain outstanding.
 
 ---
 
@@ -811,7 +902,7 @@ The controlled educational security assessment examined six security areas on th
 | F-03 | Excessive Network Service Exposure | Medium | High |
 | F-04 | Potentially Outdated Software | Medium (Provisional) | Medium |
 | F-05 | Privilege Separation | Low (Provisional) | High |
-| F-06 | Security Hardening Baseline | Not Separately Rated | Not Applicable |
+| F-06 | Security Hardening Baseline | Not Separately Rated | High |
 
 **Overall Assessment:**
 
@@ -823,11 +914,11 @@ F-04 remains provisional because certain vulnerability prerequisites, patch appl
 
 F-05 remains provisional because the operational necessity of the observed privileges and the existence of exploitable privilege-escalation paths were not established, despite completion of the supplementary privilege-separation investigation.
 
-F-06 consolidates security hardening recommendations and does not represent an additional independently verified vulnerability.
+F-06 consolidates the preceding findings and supplementary operating system, firewall, network configuration, and logging investigations into an evidence-based security hardening baseline. It is not assigned a separate vulnerability severity.
 
 No exploitation, security remediation, or post-remediation validation was performed during this assessment.
 
-**Overall Assessment Status:** Initial assessment, risk classification, and supplementary authentication, software security-update, and privilege-separation investigations have been completed within the defined assessment scope. Selected technical uncertainties, remediation, and post-remediation validation remain outstanding.
+**Overall Assessment Status:** The Initial assessment, risk classification, and supplementary authentication, software security-update, and privilege-separation and security hardening baseline investigations have been completed within the defined assessment scope. Selected technical uncertainties, remediation, and post-remediation validation remain outstanding.
 
 ## 5. Assessment Limitations
 
