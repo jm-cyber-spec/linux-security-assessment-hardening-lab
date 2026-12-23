@@ -75,25 +75,28 @@ No exploitation or remediation was performed as part of the documented assessmen
 
 ## Current Status
 
-**Status:** Initial security assessment and evidence documentation completed. Further technical verification and remediation validation remain outside the completed scope.
+**Status:** Security assessment and supporting documentation completed within the defined assessment scope (F-01—F-06).
 
-**Completed:**
-- Network discovery and service-version scanning.
-- Inspection of legacy services and authentication configurations, and user privileges.
-- Initial file permission and privilege-separation assessment.
-- Selected software package-version verification and security-advisory comparisons.
-- Documentation of security findings, severity assessments, evidence confidence, and verification limitations.
-- Review of repository documentation and supporting evidence filenames.
-- Visual Inspection of all 17 saved screenshots for consistency with documented observations.
+### Completed
 
-**Pending/Future Work:**
-- Further verification of selected authentication and privilege-related observations.
-- Additional investigation of software vulnerability applicability and SSH key security.
-- Controlled implementation and validation of hardening recommendations, if undertaken.
+- Network discovery and service-version enumeration.
+- Legacy service exposure and authentication configuration assessment.
+- File permissions, privileged group membership and service runtime privilege assessment.
+- Installed software version verification and selected vendor security advisory comparisons.
+- Operating system, kernel, firewall , network forwarding, logging and log rotation baseline assessment.
+- Supporting evidence collection and review, including file integrity verification for selected exported evidence.
+- Documentation of findings, severity classifications, evidence confidence and assessment limitations.
+- Review of command documentation and defensive hardening recommendations.
 
-The repository represents a documented defensive security assessment of an intentionally vulnerable Linux system. No exploitation or remediation was performed as part of the completed assessment.
+### Assessment Limitations and Future Work
 
-This project serves as a practical cybersecurity learning exercise and portfolio demonstration.
+- Further verification of effective authentication behavior and SSH key security.
+- Additional investigation of unconfirmed software vulnerability applicability.
+- Further assessment of privilege-related exploitability where appropriate.
+- Verification of security control persistence and effectiveness.
+- Controlled implementation and post-hardening validation of recommend security measures, if undertaken. 
+
+The repository represents a completed defensive security assessment within the defined scope. No exploitation or remediation was performed as part of the documented assessment.
 
 ## Learning Outcomes
 
