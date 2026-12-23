@@ -901,7 +901,7 @@ Checks the local package database for the specified blacklist packages. No match
 
 **Commands used:**
 
-_Running Kernel Identifiation_
+_Running Kernel Identification_
 
 ```
 uname -r
@@ -955,6 +955,13 @@ _IPv6 Firewall Policy Verification_
 ```
 sudo ip6tables -L -n
 ```
+Displays IPv6 filter table chains, default policies and configured rules without resolving network addresses or service names.
+
+_IPv6 Interface Configuration Verification_
+
+```
+ip -6 addr show
+```
 Displays configured IPv6 addresses, interface attributes, prefix lengths and address scopes.
 
 _IP Forwarding Configuration Verification_
@@ -973,7 +980,7 @@ The Ethernet interface's IPv6 address was redacted from the published screenshot
 
 **Evidence:**
 - [IPv4 Firewall Policy](screenshots/f06-ipv4-firewall.png)
-- [IPv6 Firewall Policy](sccrenshots/f06-ipv6-firewall.png)
+- [IPv6 Firewall Policy](screenshots/f06-ipv6-firewall.png)
 - [IPv6 Interface Configuration](screenshots/f06-ipv6-interfaces.png)
 - [IP Forwarding Configuration](screenshots/f06-ip-forwarding.png)
 
@@ -984,7 +991,7 @@ The Ethernet interface's IPv6 address was redacted from the published screenshot
 
 **Purpose:** Inspect local logging configuration, security log permissions, authentication event recording, archived logs, and log rotation mechanisms.
 
-**Command used:**
+**Commands used:**
 
 _System Logging Configuration_
 
@@ -993,7 +1000,7 @@ grep -Ev '^[[:space:]]*(#|$)' /etc/syslog.conf
 ```
 Displays logging configuration entries while excluding comments and empty lines.
 
-_Security log File Ownership and Permissions_
+_Security Log File Ownership and Permissions_
 
 ```
 sudo ls -l /var/log/auth.log /var/log/syslog /var/log/daemon.log /var/log/kern.log
@@ -1062,9 +1069,9 @@ Displays matching log selection and rotation directives, including configured cy
 _Weekly Log Rotation Selection_
 
 ```
-sudo /usr/sbin/syslogd-llistfiles --weekly
+sudo /usr/sbin/syslogd-listfiles --weekly
 ```
-Displays the log files selected for weekly rotation at the time of execution
+Displays the log files selected for weekly rotation at the time of execution.
 
 _Daily Log Rotation Selection_
 
@@ -1083,7 +1090,7 @@ Lists all log files recognized by the utility without applying other selection r
 _Log Selection Documentation_
 
 ```
-man syslogd-listfiles | col -b | grep -A 5 -E -- '-all|--weekly'
+man syslogd-listfiles | col -b | grep -A 5 -E -- '--all|--weekly'
 ```
 Retrieves relevant descriptions of the complete log inventory and weekly selection options from the installed manual.
 
@@ -1099,7 +1106,7 @@ Retrieves the authentication-related log selection option description and adjace
 Authentication event searches were performed using message counts rather than displaying complete log records to avoid unnecessary disclosure of usernames, network addresses, or authentication activity details.
 
 Log files, timestamps, sizes and rotation selection outputs represent point-in-time observations.
-Selected commands were repeated during screenshot collection. Difference between the original investigation and subsequent evidence collection are documented under Finding F-06.
+Selected commands were repeated during screenshot collection. Differences between the original investigation and subsequent evidence collection are documented under Finding F-06.
 
 The three preliminary current authentication log searches are documented as executed commands, but no separate screenshots were retained for those searches.
 
@@ -1180,7 +1187,7 @@ The supplementary F-06 evidence is organized within the corresponding investigat
 
 - [Operating System and Kernel Baseline Evidence](#412-operating-system-and-kernel-baseline-verification)
 - [Host Firewall and Network Configuration Evidence](#413-host-firewall-and-network-configuration-verification)
-- [Logging and Security Monitoring Evidence](#414-loggging-and-security-monitoring-verification)
+- [Logging and Security Monitoring Evidence](#414-logging-and-security-monitoring-verification)
 
 Detailed observations, security implications, and verification limitations are documented in [Findings](findings.md).
 
