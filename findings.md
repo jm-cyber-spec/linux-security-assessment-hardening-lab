@@ -593,17 +593,17 @@ CVE-2009-0922 concerns a potential denial of service condition involving Postgre
 
 **Evidence Confidence:** Medium — Local package and executable inspections, network service verification, and official security advisory comparisons support the identified software version gaps. However, the applicability of certain CVEs, including those associated with vsftpd and ProFTPD, remains unconfirmed.
 
-**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary. ProFTPD SQL module runtime presence and package ownership were verified, but security patch applicability and effective vulnerable functionality remain unconfirmed. Existing SSH keys were not assessed for weakness. No exploitation or remediation was perfomed.
+**Assessment Limitations:** Exploitability was not independently tested. Manually applied security patches have not been ruled out. The vsftpd executable has not been compared against a trusted reference binary. ProFTPD SQL module runtime presence and package ownership were verified, but security patch applicability and effective vulnerable functionality remain unconfirmed. Existing SSH keys were not assessed for weakness. No exploitation or remediation was performed.
 
 **Overall Potential Impact:**
 
 - Unsupported or unpatched network-facing software may expose the system to known vulnerabilities, potentially resulting in denial of service, unauthorized access, or system compromise.
-- The actual impact depends on the affected component, configuration, applicable security fixes.
+- The actual impact depends on the affected component, configuration and applicable security fixes.
 
 **Recommendation:**
 - Verify installed software versions and security patch levels.
 - Compare package versions against vendor security advisories and relevant CVEs.
-- Replace unnecessary legacy FTP service with supported alternatives, using SFTP where appropriate.
+- Replace unnecessary legacy FTP services with supported alternatives, using SFTP where appropriate.
 - Replace unsupported operating systems and services with supported alternatives.
 - Apply available security updates in an appropriately maintained environment.
 - Disable unnecessary network-facing services.
@@ -652,7 +652,7 @@ The Ubuntu 8.04 operating system release and installed Apache package versions w
 
 **vsftpd:** The executable reported version `2.3.4` and its SHA-256 fingerprint were verified. Applicability of CVE-2011-2523 remains unconfirmed because the executable has not been validated against a trusted reference binary.
 
-**ProFTPD:** The installed package version `1.3.1-6ubuntu1` and executable version `1.3.1` and listening service on TCP port 2121 were verified. SQL module runtime presence and package ownership were confirmed. Targeted configuration inspection did not identify explicit SQL authentication or database connection directives matching the patterns tested. Security patch applicability and CVE-2010-4652 exploitability remains unconfirmed.
+**ProFTPD:** The installed package version `1.3.1-6ubuntu1` and executable version `1.3.1` and listening service on TCP port 2121 were verified. SQL module runtime presence and package ownership were confirmed. Targeted configuration inspection did not identify explicit SQL authentication or database connection directives matching the patterns tested. Security patch applicability and CVE-2010-4652 exploitability remain unconfirmed.
 
 **MySQL:** The installed server package version `5.0.51a-3ubuntu5` predates the documented security fix `5.0.51a-3ubuntu5.4` in Ubuntu Security Notice USN-671-1. The running MySQL service was confirmed listening on TCP port 3306.
 
@@ -777,7 +777,7 @@ _Operating System and Kernel Security_
 
 _Network Security and Firewall Configuration_
 
-- The inspected IPv4 and Ipv6 filter tables contained no configuration filtering rules.
+- The inspected IPv4 and IPv6 filter tables contained no configured filtering rules.
 - The INPUT, FORWARD, and OUTPUT chains had default ACCEPT policies in both filter tables.
 - IPv6 addresses were configured on the loopback and Ethernet interfaces.
 - The Ethernet interface had a link-local IPv6 address. No global-scope IPv6 address appeared in the inspected output.
@@ -811,19 +811,19 @@ _Logging and Security Monitoring_
 **Assessment Limitations:** 
 
 - No formal CIS Linux Benchmark compliance assessment was performed.
-- Individual kernel vulnerability applicability was not asssessed.
+- Individual kernel vulnerability applicability was not assessed.
 - Other firewall tables and external network filtering controls were not comprehensively inspected.
-- IPv6 service rechability was not tested.
+- IPv6 service reachability was not tested.
 - Persistence of IP forwarding settings across reboots was not verified.
 - Complete effective access to security logs was not established.
 - Historical SSH authentication message counts do not establish the number of unique authentication attempts or distinguish successful from failed authentication.
 - Consistent scheduled log rotation execution and actual retention duration remain unverified.
 - External monitoring, centralized log collection and security alerting were not comprehensively assessed.
-- No hardening changes, exploitation or post-remediation validation was performed.
+- No hardening changes were implemented and no exploitation or post-remediation validation was performed.
 
 **Potential Impact:**
 
-- Unsupported operating system may remain exposed to security weaknesses for which official security updates are unavailable.
+- Unsupported operating systems may remain exposed to security weaknesses for which official security updates are unavailable.
 - Unrestricted host firewall policies may increase exposure to unnecessary network services.
 - Weak authentication and excessive privileges may increase the impact of unauthorized access.
 - Insufficient monitoring and centralized log collection may delay the detection and investigation of suspicious activity.
@@ -918,7 +918,7 @@ F-06 consolidates the preceding findings and supplementary operating system, fir
 
 No exploitation, security remediation, or post-remediation validation was performed during this assessment.
 
-**Overall Assessment Status:** The Initial assessment, risk classification, and supplementary authentication, software security-update, and privilege-separation and security hardening baseline investigations have been completed within the defined assessment scope. Selected technical uncertainties, remediation, and post-remediation validation remain outstanding.
+**Overall Assessment Status:** The initial assessment, risk classification, and supplementary authentication, software security-update, privilege-separation and security hardening baseline investigations have been completed within the defined assessment scope. Selected technical uncertainties, remediation, and post-remediation validation remain outstanding.
 
 ## 5. Assessment Limitations
 
