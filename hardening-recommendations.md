@@ -226,7 +226,7 @@ _Security Baseline Management_
 
 **Validation:**
 
-- Verify the operating systems release, running kernel version, installed kernel packages, and vendor support status.
+- Verify the operating system release, running kernel version, installed kernel packages, and vendor support status.
 - Inspect IPv4 and IPv6 firewall policies and configured filtering rules.
 - Verify authorized connectivity and confirm that unnecessary network access is restricted.
 - Review IPv4 and IPv6 forwarding settings and verify their persistence.
