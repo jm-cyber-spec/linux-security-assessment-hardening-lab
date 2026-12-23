@@ -58,9 +58,9 @@ _PAM Authentication and Secure Terminal Configuration_
 - Review legacy empty-password allowances in the PAM authentication configuration.
 - Remove unnecessary empty-password authentication allowances where supported.
 - Review secure terminal entries and remove unnecessary entries where operationally appropriate.
-- Review account-lockout or login rate-limiting controls to reduce the risk of reported unauthorized authentication attempts.
+- Review account-lockout or login rate-limiting controls to reduce the risk of repeated unauthorized authentication attempts.
 
- _Password Hashing and Quality Controls_
+_Password Hashing and Quality Controls_
 
 - Adopt modern, supported password-hashing algorithms through migration to a maintained operating system.
 - Enforce appropriate password length and quality requirements using supported password-management mechanisms.
@@ -185,22 +185,60 @@ All privilege-related changes should be evaluated for compatibility with the leg
 
 **2.6 Establish a Linux Security Hardening Baseline**
 
-**Related Finding:** [F-06 — Security Hardening Baseline](findings.md)
+**Related Finding:** [F-06 — Security Hardening Baseline](findings.md#finding-f-06--security-hardening-baseline)
 
-**Risk Addressed:** Inconsistent security configurations and insufficient defensive controls.
+**Risk Addressed:** Unsupported operating system and kernel components, permissive host-based firewall policies and limitations in security logging and monitoring assurance.
 
 **Recommendations:**
-- Establish a documented Linux security baseline.
-- Review authentication, permissions, services, and access restrictions.
-- Maintain regular security updates.
-- Enable appropriate logging and monitoring.
-- Use the CIS Linux Benchmarks as a hardening reference where applicable.
+
+_Operating System and Kernel Security_
+
+- Migrate production systems running unsupported Ubuntu releases to a supported Linux distribution.
+- Maintain an inventory of installed and running kernel versions.
+- Establish a regular security update and vulnerability management process.
+- Review applicable vendor security advisories before implementing updates.
+- Preserve the intentionally vulnerable Metasploitable2 environment for controlled security training.
+
+_Host-Based Firewall and Network Security_
+
+- Establish restrictive IPv4 and IPv6 firewall policies based on operational requirements.
+- Permit only necessary network services and authorized connections.
+- Maintain disabled IP forwarding where routing functionality is not required.
+- Review IPv6 security configurations independently of IPv4 configurations.
+- Ensure approved firewall rules and network security settings persist following system restarts.
+
+_Logging and Security Monitoring_
+
+- Maintain logging for authentication, system, daemon and kernel events.
+- Preserve restrictive ownership and permissions on security-sensitive log files.
+- Review membership of groups authorized to access security logs.
+- Establish appropriate log retention and rotation requirements.
+- Verify that scheduled log rotation operates as intended.
+- Periodically review current and archived authentication logs for relevant security events.
+- Consider centralized logging and security monitoring on supported systems.
+
+_Security Baseline Management_
+
+- Establish a documented, version-appropriate Linux security baseline.
+- Incorporate the authentication, service exposure, software security and privilege-separation recommendations documented in Sections 2.1-2.5.
+- Use applicable CIS Benchmarks as a reference when assessing supported Linux systems.
+- Document configuration exceptions, unsupported controls and residual risks.
 
 **Validation:**
-- Review system security configurations.
-- Compare settings against the selected hardening checklist.
-- Document identified security gaps.
-- Record remediation progress and outstanding issues. 
+
+- Verify the operating systems release, running kernel version, installed kernel packages, and vendor support status.
+- Inspect IPv4 and IPv6 firewall policies and configured filtering rules.
+- Verify authorized connectivity and confirm that unnecessary network access is restricted.
+- Review IPv4 and IPv6 forwarding settings and verify their persistence.
+- Inspect logging configuration, log file ownership, permissions and authorized group membership.
+- Confirm that relevant security events are recorded through controlled testing.
+- Verify scheduled log rotation, archived log availability and effective retention.
+- Validate centralized logging where implemented.
+- Document remediation results, supporting evidence and remaining assessment limitations.
+
+These recommendations remain proposed actions. The F-06 investigation was a scoped security baseline assessment, not a formal CIS Benchmark compliance audit.
+
+No remediation or post-remediation validation has been performed.
 
 ---
 
@@ -213,9 +251,12 @@ All privilege-related changes should be evaluated for compatibility with the leg
 | High | Disable unnecessary insecure remote access protocols |
 | High | Strengthen authentication and privileged access |
 | High | Reduce unnecessary network service exposure |
+| High | Migrate unsupported operating systems to supported platforms |
+| High | Establish restrictive IPv4 and IPv6 firewall policies |
 | Medium | Review software versions and security updates |
 | Medium | Audit permissions and service privileges |
-| Medium | Establish a security hardening baseline |
+| Medium | Strengthen security logging, monitoring and log retention |
+| Medium | Establish and maintain a documented security hardening baseline |
 
 **Note:** These priorities are preliminary and may be adjusted based on verified assessment findings, supporting evidence, and the severity of identified risks.
 
@@ -227,7 +268,7 @@ Recommended security improvements should follow a controlled process.
 - Identify and document the security concern.
 - Review the relevant assessment evidence.
 - Select an appropriate remediation.
-- Apply the change in the controlled lab environment.
+- Apply approved changes in a separate controlled test environment or lab clone where appropriate, preserving the original assessment baseline.
 - Perform validation checks.
 - Record the results and update the related finding.
 - Document any remaining security concerns.
@@ -247,6 +288,8 @@ Where necessary:
 - Avoid applying incompatible security updates.
 - Record limitations that prevent certain remediation activities.
 - Consider demonstrating recommended configurations on a separate supported Linux system.
+
+Metasploitable2 should remain isolated within the authorized lab environment. Where modern security controls cannot be implemented safely or reliably, remediation and validation should be demonstrated using a separate supported Linux system.
 
 ---
 
